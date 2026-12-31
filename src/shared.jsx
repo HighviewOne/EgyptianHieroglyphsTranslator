@@ -57,7 +57,7 @@ export function speakSound(sound) {
 // Speak a translator token: a letter or digraph by its sound, a sacred word as the word.
 export function speakToken(tok) {
   const sign = tok.type === "letter" ? window.ALPHABET.find(a => a.letter === (tok.letter || tok.char.toUpperCase()))
-    : tok.type === "digraph" ? window.DIGRAPHS.find(d => d.seq === tok.char.toUpperCase()) : null;
+    : tok.type === "digraph" ? window.DIGRAPHS.find(d => d.seq === (tok.seq || tok.char.toUpperCase())) : null;
   if (sign) speakSound(sign.sound); else speak(tok.char);
 }
 
@@ -75,14 +75,16 @@ export function useCompletedLessons() {
     // Each key is read on its own, so one damaged value can't lose the other's progress.
     const merged = [...new Set([...readLessonIds(PROGRESS_KEY), ...readLessonIds("medu-mobile-completed")])];
     try {
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify(merged));
-      localStorage.removeItem("medu-mobile-completed");
+      if (localStorage.getItem("medu-mobile-completed") !== null) {
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify(merged));
+        localStorage.removeItem("medu-mobile-completed");
+      }
     } catch {}
     return merged;
   });
   // Keep up with changes made in another tab.
   React.useEffect(() => {
-    const onStorage = (e) => { if (e.key === PROGRESS_KEY) setCompleted(readLessonIds(PROGRESS_KEY)); };
+    const onStorage = (e) => { if (e.key === PROGRESS_KEY || e.key === null) setCompleted(readLessonIds(PROGRESS_KEY)); };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
@@ -130,7 +132,7 @@ export async function saveCartoucheImage(svg, name, share = false) {
   }
   const blob = await new Promise(done => canvas.toBlob(done));
   if (!blob) return false;
-  const filename = `cartouche-${name.trim() || "royal"}.png`;
+  const filename = `cartouche-${name.trim().replace(/[\\/:*?"<>|]+/g, "-") || "royal"}.png`;
   if (share && navigator.canShare) {
     const files = [new File([blob], filename, { type: "image/png" })];
     if (navigator.canShare({ files })) {

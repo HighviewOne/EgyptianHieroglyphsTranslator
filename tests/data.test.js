@@ -58,7 +58,7 @@ test("English → glyphs", () => {
 
 test("CH reads as K where English says it hard", () => {
   const K = "𓎡", TJ = "𓍿";
-  for (const w of ["Chris", "Chloe", "Christina", "Michael", "school", "Rachel", "echo", "chemistry", "stomachs"]) {
+  for (const w of ["Chris", "Chloe", "Christina", "Michael", "school", "echo", "chemistry", "stomachs"]) {
     const signs = Array.from(toGlyphs(w));
     assert.ok(signs.includes(K) && !signs.includes(TJ), `${w} uses the basket (K), not the rope`);
   }
@@ -184,9 +184,11 @@ test("flashcards shuffle their options and keep the right answer", () => {
 
 test("CH follows the word's ending, and digits don't make it hard", () => {
   const ch = (w) => window.translateToGlyphs(w).find(t => t.char === "ch");
-  for (const w of ["aches", "aching", "archived", "Nicholas", "Michaela", "Rachael", "Zach", "Christmas", "technology", "school"])
+  for (const w of ["aches", "aching", "archived", "Nicholas", "Michaela", "Zach", "Christmas", "technology", "school", "Chloe", "Fuchs",
+    "stomachache", "monarchy", "architecture", "mechanical", "psychologist", "orchestrated", "alchemist", "headache", "scheme", "Archimedes", "Zachariah", "archangel"])
     assert.equal(ch(w).letter, "K", w);
-  for (const w of ["arching", "beach2", "enrichment", "Richmond", "richly", "watchman", "Richard", "Charles", "matches"])
+  for (const w of ["arching", "beach2", "enrichment", "Richmond", "richly", "watchman", "Richard", "Charles", "matches", "Rachel", "Rachael",
+    "mischief", "discharge", "eschew", "lunchtime", "archway", "archduke", "beachfront", "beechnut", "archbishop", "Apache", "Churchill"])
     assert.equal(ch(w).type, "digraph", w);
 });
 
@@ -196,5 +198,15 @@ test("letters like Ł and Ø get signs; emoji and other scripts stay whole", () 
   assert.equal(toGlyphs("José"), toGlyphs("Jose"));
   for (const s of ["😀", "👍🏽", "🇪🇬"]) assert.equal(window.translateToGlyphs(s).map(t => t.char).join("|"), s);
   assert.equal(toGlyphs("민지"), "민지");
-  assert.equal(toGlyphs("Νίκος"), "ΝΊΚΟΣ");
+  assert.equal(toGlyphs("Νίκος"), "Νίκος");
+  assert.equal(toGlyphs("Иван"), "Иван");
+});
+
+test("German SCH names start with the SH sign", () => {
+  for (const w of ["Schmidt", "Schneider", "Schwartz"]) assert.equal(window.translateToGlyphs(w)[0].glyph, toGlyphs("sh"), w);
+});
+
+test("decimals and leading zeros stay as digits", () => {
+  for (const s of ["3.14", "0.5", "007"]) assert.equal(toGlyphs(s), s);
+  assert.equal(toGlyphs("Room 3."), toGlyphs("Room 3") + ".");
 });
