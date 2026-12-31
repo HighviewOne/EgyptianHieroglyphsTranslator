@@ -18,7 +18,7 @@ const FONT_CSS = [
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(OWN_FILES);
+    await cache.addAll(OWN_FILES.map(u => new Request(u, { cache: "reload" })));
     // Fonts are best effort: a hiccup there shouldn't block install.
     await Promise.allSettled(FONT_CSS.map(async (u) => {
       const res = await fetch(u, { mode: "cors" });
@@ -62,7 +62,9 @@ async function cacheFirst(req) {
   const cache = await caches.open(CACHE);
   const hit = await cache.match(req);
   if (hit) return hit;
-  const res = await fetch(req);
-  if (res.ok) cache.put(req, res.clone());
-  return res;
+  try {
+    const res = await fetch(req);
+    if (res.ok) cache.put(req, res.clone());
+    return res;
+  } catch { return Response.error(); }
 }

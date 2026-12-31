@@ -144,6 +144,8 @@ const NUMERAL_ALIASES = { "𓏤": 1 };
 // Tokens for a run of digits. Zero and numbers past 9,999,999 had no Egyptian
 // numeral, so they stay as plain digits.
 function numberTokens(digits) {
+  if (digits.includes(".")) return [{ char: digits, glyph: digits, name: "Egyptian numerals had no decimal point", type: "num" }];
+  if (/^0+[1-9]/.test(digits)) return [{ char: digits, glyph: digits, name: "Egyptian numerals had no leading zeros", type: "num" }];
   const n = Number(digits);
   if (n === 0) return [{ char: digits, glyph: digits, name: "Zero (Egyptian numerals had no zero sign)", type: "num" }];
   if (n > NUMERAL_MAX) return [{ char: digits, glyph: digits, name: "Too big for Egyptian numerals", type: "num" }];
@@ -157,20 +159,24 @@ function numberTokens(digits) {
   return tokens;
 }
 
-// Words where English CH is a hard K. CH before a consonant (Chris, Chloe, technology)
-// and SCH (school) are caught by rule in translateToGlyphs.
+// Words where English CH is a hard K. Not Rachel: English says it with a soft CH.
 window.CH_AS_K = new Set(`
-ache anchor archaeology architect archive character chaos chasm chemical chemist chemistry chord chorus
-christ echo mechanic michael monarch orchestra orchid psyche psychology rachel stomach zachary
-michaela nicholas rachael zach
+ache anchor chasm chaos christ echo epoch loch
+antioch archimedes bach enoch malachi michael michaela munich nicholas zach zachariah zachary
 `.trim().split(/\s+/).map(w => w.toUpperCase()));
-// Not before a consonant that starts an ending or second word (enrichment, richly, Richmond), nor in TCH.
-const SOFT_CH_ENDING = /^(MENT|LY|LESS|NESS|FUL|MAN|MEN|MOND|MARK|BOX)/;
+// Greek roots that keep the hard K in every form: monarchy, architecture, psychologist, stomachache.
+const HARD_CH_ROOT = /ARCHANGEL|ARCHAE|ARCHEO|ARCHIT|ARCHIV|(MON|AN|HIER|PATRI|MATRI|OLIG)ARCH|MECHAN|PSYCH|ORCHEST|ORCHID|CHEMIST|CHEMIC|STOMACH|CHAOT|CHARACTER|CHORUS|CHORD|CHORAL|CHOREO|CHOIR|(HEAD|TOOTH|HEART|BACK|EAR|BELLY)ACHE/;
+// S and CH that belong to different parts of the word, or are simply said "s-ch".
+const SOFT_SCH = /MISCHIE|DISCHARG|ESCHEW/;
+// CH before R, L, N, M or T, or in a final CHS, is hard (Chris, Chloe, technology, Fuchs) unless the next letters start
+// an ending or a second word (richly, lunchtime, lunchroom).
+const HARD_CH_NEXT = /^(R(?!OOM|IVAL)|L(?!Y|ESS|I[FKN]E|IGHT|AND)|N(?!ESS|EMESIS|UT)|M(?!ENT|[AE]N|OND|ARK|ATE)|T(?!IME|ABLE|OWN|OP)|S$)/;
 const chIsK = (word, i) => {
   if (word[i - 1] === "T") return false;
   const stem = word.replace(/(ES|S|ED|ING)$/, ""); // aching → ACH, so try ACHE too
-  if ([word, stem, stem + "E"].some(w => window.CH_AS_K.has(w))) return true;
-  return word[i - 1] === "S" || (/[B-DF-HJ-NP-TV-XZ]/.test(word[i + 2] || "") && !SOFT_CH_ENDING.test(word.slice(i + 2)));
+  if ([word, stem, stem + "E"].some(w => window.CH_AS_K.has(w)) || HARD_CH_ROOT.test(word)) return true;
+  if (word[i - 1] === "S") return !SOFT_SCH.test(word);
+  return HARD_CH_NEXT.test(word.slice(i + 2));
 };
 
 // Latin letters that Unicode doesn't split into a plain letter plus an accent.
@@ -182,19 +188,26 @@ const graphemes = (text) => typeof Intl !== "undefined" && Intl.Segmenter
 window.translateToGlyphs = function(input) {
   // José → JOSE: drop accents so every Latin letter gets a sign.
   // 1,000,000 → 1000000 so thousands separators don't split a number.
-  const text = (input || "").normalize("NFD").replace(/([A-Za-z])[\u0300-\u036f]+/g, "$1").normalize("NFC").toUpperCase()
+  const text = (input || "").normalize("NFD").replace(/([A-Za-z])[\u0300-\u036f]+/g, "$1").normalize("NFC")
+    .replace(/\p{Script=Latin}+/gu, w => w.toUpperCase()) // other scripts stay as typed
     .replace(/[ŁØĐÐÞÆŒ]/g, c => LATIN_SPELLINGS[c])
     .replace(/(\d),(?=\d{3}(?!\d))/g, "$1");
   const tokens = [];
-  const words = text.split(/(\s+|[^A-Z0-9\s]+)/);
+  const words = text.split(/(\s+|\d+(?:\.\d+)+|[^A-Z0-9\s]+)/);
   for (const word of words) {
     if (!word) continue;
     if (/^\s+$/.test(word)) { tokens.push({ char: " ", glyph: " ", name: "space", type: "space" }); continue; }
     if (/^[^A-Z0-9]/.test(word)) { for (const g of graphemes(word)) tokens.push({ char: g, glyph: g, name: "punctuation", type: "punct" }); continue; }
+    if (/^\d+\./.test(word)) { tokens.push(...numberTokens(word)); continue; }
     const wordMatch = window.WORD_GLYPHS.find(w => w.word === word);
     if (wordMatch) { tokens.push({ char: word.toLowerCase(), glyph: wordMatch.glyph, name: wordMatch.meaning, type: "word" }); continue; }
     let i = 0;
     while (i < word.length) {
+      // Schmidt, Schwartz: SCH before a consonant opens German names with an SH sound.
+      if (i === 0 && /^SCH[LMNRTW]/.test(word)) {
+        const sh = window.DIGRAPHS.find(d => d.seq === "SH");
+        tokens.push({ char: "sch", glyph: sh.glyph, name: sh.name, type: "digraph", seq: "SH" }); i += 3; continue;
+      }
       const two = word.slice(i, i + 2);
       if (two === "CH" && chIsK(word, i)) {
         const k = window.ALPHABET.find(a => a.letter === "K");

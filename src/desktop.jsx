@@ -52,12 +52,13 @@ function Translator({ text, setText }) {
     <div className="surface-stone fade-up panel">
       <div style={tStyles.header}>
         <div>
-          <h1 className="h-eyebrow">Spell it in hieroglyphs</h1>
+          <div className="h-eyebrow">Sound by sound</div>
+          <h1 style={cStyles.title}>Spell it in hieroglyphs</h1>
           <p style={{color: "var(--text-mute)", fontSize: 13, lineHeight: 1.5, margin: "6px 0 0", maxWidth: 520}}>This spells English sounds with hieroglyph signs, the way foreign names like Cleopatra were written in cartouches. It doesn't translate into the ancient Egyptian language.</p>
         </div>
         <div style={tStyles.directionToggle}>
-          <button aria-pressed={direction === "toGlyph"} aria-label="English to hieroglyphs" onClick={() => setDirection("toGlyph")} className="dir-btn" style={{...tStyles.dirBtn, ...(direction === "toGlyph" ? tStyles.dirBtnActive : {})}}>English <span style={tStyles.arrow}>→</span> <span className="glyph">𓂀</span></button>
-          <button aria-pressed={direction === "toEnglish"} aria-label="Hieroglyphs to English" onClick={() => setDirection("toEnglish")} className="dir-btn" style={{...tStyles.dirBtn, ...(direction === "toEnglish" ? tStyles.dirBtnActive : {})}}><span className="glyph">𓂀</span> <span style={tStyles.arrow}>→</span> English</button>
+          <button aria-pressed={direction === "toGlyph"} aria-label="English to hieroglyphs" onClick={() => setDirection("toGlyph")} className="dir-btn" style={{...tStyles.dirBtn, ...(direction === "toGlyph" ? tStyles.dirBtnActive : {})}}>English <span style={tStyles.arrow}>→</span> <span className="glyph" aria-hidden="true">𓂀</span></button>
+          <button aria-pressed={direction === "toEnglish"} aria-label="Hieroglyphs to English" onClick={() => setDirection("toEnglish")} className="dir-btn" style={{...tStyles.dirBtn, ...(direction === "toEnglish" ? tStyles.dirBtnActive : {})}}><span className="glyph" aria-hidden="true">𓂀</span> <span style={tStyles.arrow}>→</span> English</button>
         </div>
       </div>
       <div className="spell-body">
@@ -75,7 +76,7 @@ function Translator({ text, setText }) {
             {(shown.length > 0 || englishOut) && (
               <div style={{display: "flex", gap: 8}}>
                 <button className="btn-ghost" style={tStyles.smallBtn} onClick={() => speak(direction === "toGlyph" ? input : englishOut)}><span style={{fontSize: 14}}>🔊</span> SPEAK</button>
-                <button className="btn-ghost" style={tStyles.smallBtn} onClick={handleCopy}>{copied ? "✓ COPIED" : direction === "toGlyph" ? "COPY GLYPHS" : "COPY"}</button>
+                <button className="btn-ghost" aria-live="polite" style={tStyles.smallBtn} onClick={handleCopy}>{copied ? "✓ COPIED" : direction === "toGlyph" ? "COPY GLYPHS" : "COPY"}</button>
               </div>
             )}
           </div>
@@ -99,7 +100,7 @@ function Translator({ text, setText }) {
               </div>
               {hovered !== null && shown[hovered] && shown[hovered].type !== "space" && (
                 <div style={tStyles.glyphHint}>
-                  <span className="glyph" style={{fontSize: 24, color: "var(--gold-bright)"}}>{shown[hovered].glyph}</span>
+                  <span className="glyph" aria-hidden="true" style={{fontSize: 24, color: "var(--gold-bright)"}}>{shown[hovered].glyph}</span>
                   <span style={{fontWeight: 600, color: "var(--papyrus)"}}>{shown[hovered].name}</span>
                   <span style={{color: "var(--text-mute)"}}>· {shown[hovered].type === "word" ? "sacred word" : shown[hovered].type === "num" ? (shown[hovered].value ? `number · ${shown[hovered].char}` : "number") : "phonetic"}</span>
                 </div>
@@ -191,7 +192,7 @@ function Cartouche({ text, setText }) {
               {tokens.map((t, i) => (
                 <div key={i} style={cStyles.bdRow}>
                   <span style={cStyles.bdLetter}>{t.char.toUpperCase()}</span>
-                  <span className="glyph" style={cStyles.bdGlyph}>{t.glyph}</span>
+                  <span className="glyph" aria-hidden="true" style={cStyles.bdGlyph}>{t.glyph}</span>
                   <span style={cStyles.bdName}>{t.name}</span>
                 </div>
               ))}
@@ -215,7 +216,7 @@ function CartoucheSvg({ tokens, orientation }) {
   const innerH = h - padTop - padBottom - 20;
   const innerW = w - 60;
   return (
-    <svg id="cartouche-svg" viewBox={`0 0 ${w} ${h}`} style={{width: "100%", maxWidth: w, height: "auto"}}>
+    <svg id="cartouche-svg" role="img" aria-label={tokens.length ? `Cartouche spelling ${tokens.map(t => t.char.toUpperCase()).join(" ")}` : "Empty cartouche"} viewBox={`0 0 ${w} ${h}`} style={{width: "100%", maxWidth: w, height: "auto"}}>
       <defs>
         <linearGradient id="cartGold" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#E8C36E"/><stop offset="50%" stopColor="#D4A24C"/><stop offset="100%" stopColor="#8C6A2A"/>
@@ -294,7 +295,7 @@ function Alphabet() {
           <button key={a.letter} onClick={() => { setSelected(a); speakSound(a.sound); }} aria-label={`${a.letter}: ${a.name}, sounds like ${a.sound}`}
             style={{...aStyles.tile, ...(selected?.letter === a.letter ? aStyles.tileActive : {}), animation: `glyphCarveIn 0.5s ease-out ${i * 0.02}s backwards`}}>
             <div style={aStyles.tileLetter}>{a.letter}</div>
-            <div className="glyph" style={aStyles.tileGlyph}>{a.glyph}</div>
+            <div className="glyph" aria-hidden="true" style={aStyles.tileGlyph}>{a.glyph}</div>
             <div style={aStyles.tileSound}>/{a.sound}/</div>
           </button>
         ))}
@@ -389,7 +390,7 @@ function Lessons() {
                 if (block.type === "tip") return <div key={idx} style={lStyles.tip}><span style={{color: "var(--gold-bright)", fontWeight: 600, marginRight: 8}}>TIP:</span>{block.text}</div>;
                 if (block.type === "showcase") return (
                   <div key={idx} style={lStyles.showcase}>
-                    <div aria-hidden="true" style={lStyles.showcaseGlyphs}>{block.glyphs.map((g, gi) => <span key={gi} className="glyph" style={lStyles.showcaseGlyph}>{g}</span>)}</div>
+                    <div aria-hidden="true" style={lStyles.showcaseGlyphs}>{block.glyphs.map((g, gi) => <span key={gi} className="glyph" aria-hidden="true" style={lStyles.showcaseGlyph}>{g}</span>)}</div>
                     <div style={lStyles.showcaseCaption}>{block.caption}</div>
                   </div>
                 );
@@ -561,14 +562,15 @@ function Flashcards() {
   const card = deck[idx];
   const isDone = idx >= deck.length;
 
-  const next = () => { setPicked(null); setIdx(i => i + 1); };
+  const firstOption = React.useRef(null);
+  const next = (e) => { if (e) firstOption.current?.focus(); setPicked(null); setIdx(i => i + 1); }; // from Next: keep keyboard focus in the game
   const handlePick = (option) => {
     if (picked) return;
     setPicked(option);
     const correct = option === card.answer;
     setScore(s => ({ right: s.right + (correct ? 1 : 0), wrong: s.wrong + (correct ? 0 : 1) }));
     setStreak(s => correct ? s + 1 : 0);
-    if (correct) setTimeout(next, 1200); // after a miss, wait for Next so there's time to learn the sign
+    if (correct) setTimeout(() => next(), 1200); // after a miss, wait for Next so there's time to learn the sign
   };
 
   const restart = () => { setDeck(window.makeFlashDeck()); setIdx(0); setScore({right:0, wrong:0}); setStreak(0); setPicked(null); };
@@ -599,11 +601,11 @@ function Flashcards() {
         <div style={fStyles.prompt}>What letter is this glyph?</div>
         <div key={idx} style={fStyles.glyphBox}><span className="glyph" role="img" aria-label={`Sign: ${window.signName(card.answer)}`} style={fStyles.bigGlyph}>{card.glyph}</span></div>
         <div style={fStyles.options}>
-          {card.options.map(opt => {
+          {card.options.map((opt, i) => {
             const isCorrect = opt === card.answer;
             const isPicked = opt === picked;
             return (
-              <button key={opt} onClick={() => handlePick(opt)} disabled={!!picked}
+              <button key={i} ref={i === 0 ? firstOption : null} onClick={() => handlePick(opt)} aria-disabled={!!picked}
                 style={{...fStyles.option, ...(picked && isCorrect ? fStyles.optionRight : {}), ...(picked && isPicked && !isCorrect ? fStyles.optionWrong : {})}}>
                 {opt}
               </button>
@@ -705,8 +707,8 @@ function MatchGame() {
           return (
             <button key={i} onClick={() => handleFlip(i)} aria-label={(flipped.includes(i) || matched.has(i)) ? `Card: ${t.kind === "glyph" ? "hieroglyph " + (window.ALPHABET.find(a => a.glyph === t.value)?.name || "") : "letter " + t.value}` : "Face-down card"} style={{...mgStyles.tile, ...(isOpen ? mgStyles.tileOpen : {}), ...(isMatched ? mgStyles.tileMatched : {})}}>
               <div style={{...mgStyles.tileInner, transform: isOpen ? "rotateY(180deg)" : "rotateY(0)"}}>
-                <div style={mgStyles.tileBack}><span className="glyph" style={mgStyles.tileBackGlyph}>𓂀</span></div>
-                <div style={mgStyles.tileFront}>{t.kind === "glyph" ? <span className="glyph" style={mgStyles.tileGlyphChar}>{t.value}</span> : <span style={mgStyles.tileLetterChar}>{t.value}</span>}</div>
+                <div style={mgStyles.tileBack}><span className="glyph" aria-hidden="true" style={mgStyles.tileBackGlyph}>𓂀</span></div>
+                <div style={mgStyles.tileFront}>{t.kind === "glyph" ? <span className="glyph" aria-hidden="true" style={mgStyles.tileGlyphChar}>{t.value}</span> : <span style={mgStyles.tileLetterChar}>{t.value}</span>}</div>
               </div>
             </button>
           );
@@ -799,7 +801,7 @@ function App() {
             <div style={{color: "var(--text-dim)", fontSize: 13, lineHeight: 1.55}}>Hieroglyphs were used for over <span style={{color: "var(--gold-bright)"}}>3,000 years</span> — longer than the modern alphabet has existed. The last one was carved in <span style={{color: "var(--gold-bright)"}}>394 CE</span>.</div>
           </div>
           <div aria-hidden="true" style={footerStyles.footerGlyphs}>
-            <span className="glyph">𓋹</span><span className="glyph">𓊽</span><span className="glyph">𓌀</span><span className="glyph">𓂀</span><span className="glyph">𓇳</span>
+            <span className="glyph" aria-hidden="true">𓋹</span><span className="glyph" aria-hidden="true">𓊽</span><span className="glyph" aria-hidden="true">𓌀</span><span className="glyph" aria-hidden="true">𓂀</span><span className="glyph" aria-hidden="true">𓇳</span>
           </div>
         </div>
       </footer>
