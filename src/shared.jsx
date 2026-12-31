@@ -154,3 +154,37 @@ export const cartoucheLimitText = (name) => name.length >= CARTOUCHE_MAX
   ? `${CARTOUCHE_MAX} letters is the most that fits` : `${name.length}/${CARTOUCHE_MAX} letters`;
 // A name typed in Spell carries over to the cartouche; a longer message doesn't.
 export const asCartoucheName = (text) => text.length <= CARTOUCHE_MAX ? text.toUpperCase() : "";
+
+// The question at the end of a lesson. Wrong taps name the sign and allow another try;
+// the right one calls onSolved, which unlocks "Mark complete". Give it a `key` per lesson.
+export function LessonQuestion({ lessonId, onSolved }) {
+  const { ask, why } = window.LESSON_QUESTIONS[lessonId];
+  const [options] = React.useState(() => window.lessonOptions(lessonId));
+  const [tried, setTried] = React.useState([]); // indexes tapped so far, latest last
+  const last = options[tried[tried.length - 1]];
+  const solved = !!last?.correct;
+  const pick = (i) => {
+    if (solved || tried.includes(i)) return;
+    setTried([...tried, i]);
+    if (options[i].correct) onSolved();
+  };
+  const look = (o, i) => !tried.includes(i) ? {}
+    : o.correct ? { border: "1px solid var(--gold)", background: "rgba(212,162,76,0.22)" }
+    : { border: "1px solid var(--terracotta)", background: "rgba(184,85,46,0.18)" };
+  return (
+    <section aria-labelledby="lesson-question" style={{ margin: "24px 0 8px", padding: "18px 16px", textAlign: "center", border: "1px solid var(--hairline-strong)", borderRadius: 12, background: "rgba(212,162,76,0.05)" }}>
+      <h3 id="lesson-question" style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.45, color: "var(--papyrus)", marginBottom: 14 }}>{ask}</h3>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, maxWidth: 420, margin: "0 auto" }}>
+        {options.map((o, i) => (
+          <button key={i} onClick={() => pick(i)} aria-label={o.name} aria-disabled={solved || tried.includes(i)}
+            style={{ minHeight: 88, display: "grid", placeItems: "center", border: "1px solid var(--hairline-strong)", borderRadius: 10, background: "var(--bg-deep)", ...look(o, i) }}>
+            <span className="glyph" aria-hidden="true" style={{ fontSize: 44, color: "var(--gold-bright)" }}>{o.glyph}</span>
+          </button>
+        ))}
+      </div>
+      <div role="status" style={{ minHeight: 44, display: "grid", placeItems: "center", marginTop: 10, fontSize: 14, lineHeight: 1.45, color: "var(--papyrus)" }}>
+        {last && (solved ? why : `Not quite. That's the ${last.name.toLowerCase()}. Try another sign.`)}
+      </div>
+    </section>
+  );
+}

@@ -222,3 +222,18 @@ test("memory match uses the letter the flashcards teach for a shared sign", () =
     }
   }
 });
+
+test("every lesson has a question with one right answer, built from real signs", () => {
+  assert.deepEqual(Object.keys(window.LESSON_QUESTIONS).map(Number), Array.from(LESSONS, l => l.id));
+  for (const l of LESSONS) {
+    const q = window.LESSON_QUESTIONS[l.id];
+    assert.ok(q.ask.endsWith("?") && q.why, `lesson ${l.id}`);
+    assert.equal(new Set(q.options.map(o => o.glyph)).size, 3);
+    for (const o of q.options) assert.ok(isHieroglyph(o.glyph) && o.name);
+    // The lesson itself must show the sign it asks about.
+    assert.ok(JSON.stringify(l.content).includes(q.options[0].glyph), `lesson ${l.id} never shows its answer`);
+    const shown = window.lessonOptions(l.id);
+    assert.equal(shown.filter(o => o.correct).length, 1);
+    if (q.inOrder) assert.equal(shown[0].glyph, q.options[0].glyph);
+  }
+});

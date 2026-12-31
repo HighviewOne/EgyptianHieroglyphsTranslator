@@ -1,4 +1,4 @@
-import { useDialog, speak, speakSound, speakToken, fitGlyphs, useCompletedLessons, saveCartoucheImage, CARTOUCHE_MAX, cartoucheLimitText, asCartoucheName } from "./shared.jsx";
+import { useDialog, speak, speakSound, speakToken, fitGlyphs, useCompletedLessons, saveCartoucheImage, LessonQuestion, CARTOUCHE_MAX, cartoucheLimitText, asCartoucheName } from "./shared.jsx";
 
 // iOS Frame
 function IOSStatusBar({ dark = false, time = '9:41' }) {
@@ -457,6 +457,8 @@ function MobileDiscover() {
   const [openLesson, setOpenLesson] = React.useState(null);
   const [openPharaoh, setOpenPharaoh] = React.useState(null);
   const [completed, toggleDone] = useCompletedLessons();
+  const [solved, setSolved] = React.useState([]); // lessons whose question was answered since the page opened
+  const locked = (id) => !completed.includes(id) && !solved.includes(id);
 
   return (
     <div style={{ padding: "0 0 90px" }}>
@@ -522,7 +524,8 @@ function MobileDiscover() {
               if (b.type === "link") return <a key={i} href={b.href} target="_blank" rel="noopener" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 14, alignItems: "center", padding: "12px 14px", background: "rgba(212,162,76,0.08)", borderRadius: 10, margin: "12px 0 8px", border: "1px solid var(--hairline-strong)", textDecoration: "none", color: "inherit" }}><span className="glyph" aria-hidden="true" style={{ fontSize: 44, color: "var(--gold-bright)" }}>{b.glyph}</span><div><div style={{ fontFamily: "var(--font-display)", fontSize: 16, color: "var(--papyrus)", marginBottom: 2 }}>{b.title} <span style={{ color: "var(--gold)" }} aria-hidden="true">↗</span></div><div style={{ color: "var(--text-dim)", fontSize: 13, lineHeight: 1.45 }}>{b.text}</div></div></a>;
               return null;
             })}
-            <button onClick={() => toggleDone(openLesson.id)} style={{ marginTop: 12, width: "100%", padding: "14px", background: completed.includes(openLesson.id) ? "transparent" : "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: completed.includes(openLesson.id) ? "var(--text-dim)" : "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12, border: completed.includes(openLesson.id) ? "1px solid var(--hairline-strong)" : "none" }}>{completed.includes(openLesson.id) ? "✓ Completed (undo)" : "Mark complete"}</button>
+            <LessonQuestion key={openLesson.id} lessonId={openLesson.id} onSolved={() => setSolved(s => [...s, openLesson.id])}/>
+            <button disabled={locked(openLesson.id)} onClick={() => toggleDone(openLesson.id)} style={{ marginTop: 12, width: "100%", padding: "14px", background: completed.includes(openLesson.id) || locked(openLesson.id) ? "transparent" : "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: completed.includes(openLesson.id) || locked(openLesson.id) ? "var(--text-dim)" : "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12, border: completed.includes(openLesson.id) || locked(openLesson.id) ? "1px solid var(--hairline-strong)" : "none" }}>{completed.includes(openLesson.id) ? "✓ Completed (undo)" : locked(openLesson.id) ? "Answer the question first" : "Mark complete"}</button>
             <button onClick={() => setOpenLesson(window.LESSONS[window.LESSONS.indexOf(openLesson) + 1] || null)} style={{ marginTop: 10, width: "100%", padding: "14px", color: "var(--text-dim)", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12, border: "1px solid var(--hairline-strong)" }}>{openLesson === window.LESSONS[window.LESSONS.length - 1] ? "Finish" : "Next lesson →"}</button>
           </div>
         )}

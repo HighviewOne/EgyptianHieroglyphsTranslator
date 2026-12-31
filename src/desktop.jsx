@@ -1,4 +1,4 @@
-import { useDialog, speak, speakSound, speakToken, fitGlyphs, useCompletedLessons, saveCartoucheImage, CARTOUCHE_MAX, cartoucheLimitText, asCartoucheName } from "./shared.jsx";
+import { useDialog, speak, speakSound, speakToken, fitGlyphs, useCompletedLessons, saveCartoucheImage, LessonQuestion, CARTOUCHE_MAX, cartoucheLimitText, asCartoucheName } from "./shared.jsx";
 
 // Translate + Cartouche + Daily Glyph screens
 function DailyGlyphCard() {
@@ -344,6 +344,8 @@ const aStyles = {
 function Lessons() {
   const [openId, setOpenId] = React.useState(null);
   const [completed, toggleDone] = useCompletedLessons();
+  const [solved, setSolved] = React.useState([]); // lessons whose question was answered since the page opened
+  const locked = (id) => !completed.includes(id) && !solved.includes(id);
   const open = window.LESSONS.find(l => l.id === openId);
   useDialog(!!open, () => setOpenId(null));
   return (
@@ -408,9 +410,10 @@ function Lessons() {
                 );
                 return null;
               })}
+              <LessonQuestion key={open.id} lessonId={open.id} onSolved={() => setSolved(s => [...s, open.id])}/>
             </div>
             <div style={lStyles.modalFooter}>
-              <button className={completed.includes(open.id) ? "btn btn-ghost" : "btn btn-primary"} onClick={() => toggleDone(open.id)}>{completed.includes(open.id) ? "✓ Completed (undo)" : "Mark complete"}</button>
+              <button disabled={locked(open.id)} style={locked(open.id) ? lStyles.lockedBtn : undefined} className={completed.includes(open.id) || locked(open.id) ? "btn btn-ghost" : "btn btn-primary"} onClick={() => toggleDone(open.id)}>{completed.includes(open.id) ? "✓ Completed (undo)" : locked(open.id) ? "Answer the question first" : "Mark complete"}</button>
               <button className="btn btn-ghost" onClick={() => { const idx = window.LESSONS.findIndex(l => l.id === open.id); const next = window.LESSONS[idx + 1]; if (next) setOpenId(next.id); else setOpenId(null); }}>{window.LESSONS.findIndex(l => l.id === open.id) === window.LESSONS.length - 1 ? "Finish" : "Next lesson →"}</button>
             </div>
           </div>
@@ -421,6 +424,7 @@ function Lessons() {
 }
 
 const lStyles = {
+  lockedBtn: { cursor: "default", pointerEvents: "none" },
   progress: { display: "flex", alignItems: "center", gap: 16, marginBottom: 28, padding: "14px 20px", background: "var(--surface)", borderRadius: 12, border: "1px solid var(--hairline)" },
   progressBar: { flex: 1, height: 6, background: "var(--bg-deep)", borderRadius: 3, overflow: "hidden" },
   progressFill: { height: "100%", background: "linear-gradient(90deg, var(--gold), var(--gold-bright))", transition: "width 0.4s ease" },
