@@ -92,6 +92,30 @@ window.LESSONS = [
   { id: 7, title: "Counting like a scribe", duration: "1 min", icon: "𓆼", summary: "Strokes, coils and lotus plants — Egyptian numbers.", content: [{ type: "p", text: "Egyptians counted in tens, as we do, but they had no zero digit and no place value. Each power of ten had its own sign, written as many times as needed." }, { type: "showcase", glyphs: ["𓏺", "𓎆", "𓍢", "𓆼", "𓂭", "𓆐", "𓁨"], caption: "1, 10, 100, 1,000, 10,000, 100,000 and 1,000,000." }, { type: "p", text: "The signs are pictures: a stroke, a cattle hobble, a coil of rope, a lotus plant, a finger, a tadpole, and Heh, a kneeling god with raised arms whose sign also meant 'millions' or 'eternity.'" }, { type: "p", text: "To read a number, add up the signs. Order doesn't change the value, but scribes wrote the biggest signs first." }, { type: "showcase", glyphs: ["𓆼", "𓆼", "𓎆", "𓎆", "𓏺", "𓏺", "𓏺", "𓏺", "𓏺", "𓏺"], caption: "2,026 = two lotus plants, two hobbles and six strokes." }, { type: "tip", text: "Type any number in the Spell tab to see it written the Egyptian way." }, { type: "link", href: "https://highviewone.github.io/EgyptianMath/#numbers", glyph: "𓍢", title: "Temple of Numbers", text: "Our sister site on Egyptian math: a numeral converter, a reading quiz, then fractions and geometry." }] },
 ];
 
+// One tap-the-sign question at the end of each lesson, by lesson id. The first option is the answer;
+// the apps shuffle them unless `inOrder` is set (when the order on screen is the point of the question).
+window.LESSON_QUESTIONS = {
+  1: { ask: "Which sign made the sound 'm'?", why: "Yes! The owl is a picture and also the sound 'm'.",
+       options: [{ glyph: "𓅓", name: "Owl" }, { glyph: "𓉐", name: "House" }, { glyph: "𓇳", name: "Sun" }] },
+  2: { ask: "Which sign would you use for B?", why: "Yes! The foot stands for the sound B.",
+       options: [{ glyph: "𓃀", name: "Foot" }, { glyph: "𓂧", name: "Hand" }, { glyph: "𓈖", name: "Water" }] },
+  3: { ask: "These animals all face left. Which sign do you read first?", why: "Yes! They face the start of the line, so you begin at the left with the owl.", inOrder: true,
+       options: [{ glyph: "𓅓", name: "Owl" }, { glyph: "𓆑", name: "Horned viper" }, { glyph: "𓃭", name: "Lion" }] },
+  4: { ask: "Which sign shows the loop drawn around a royal name?", why: "Yes! That's a cartouche, the loop that protected a pharaoh's name.",
+       options: [{ glyph: "𓍷", name: "Cartouche" }, { glyph: "𓉐", name: "House" }, { glyph: "𓆣", name: "Scarab" }] },
+  5: { ask: "Which symbol means life?", why: "Yes! The ankh means life.",
+       options: [{ glyph: "𓋹", name: "Ankh" }, { glyph: "𓊽", name: "Djed" }, { glyph: "𓆣", name: "Scarab" }] },
+  6: { ask: "Which sign stands for L in Ptolemy's name?", why: "Yes! The lion is the L in Ptolemy, and in Cleopatra too.",
+       options: [{ glyph: "𓃭", name: "Lion" }, { glyph: "𓊪", name: "Reed stool" }, { glyph: "𓋴", name: "Folded cloth" }] },
+  7: { ask: "Which sign is worth 100?", why: "Yes! The coil of rope is worth 100.",
+       options: [{ glyph: "𓍢", name: "Coil of rope" }, { glyph: "𓎆", name: "Cattle hobble" }, { glyph: "𓆼", name: "Lotus plant" }] },
+};
+window.lessonOptions = (id) => {
+  const { options, inOrder } = window.LESSON_QUESTIONS[id];
+  const marked = options.map((o, i) => ({ ...o, correct: i === 0 }));
+  return inOrder ? marked : shuffled(marked);
+};
+
 window.PRACTICE_DECK = [
   { glyph: "𓄿", answer: "A", options: ["A", "E", "I", "O"] },
   { glyph: "𓅓", answer: "M", options: ["M", "N", "W", "B"] },

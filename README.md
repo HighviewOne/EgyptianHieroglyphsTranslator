@@ -32,7 +32,7 @@ This app lets you spell English words in hieroglyphs, learn the alphabet, build 
 | 𓂀 **Spell** | Type English → see it spelled in animated hieroglyphs. Tap any glyph for its name. Read hieroglyphs back → English. Speak aloud. Copy to clipboard. |
 | 𓄿 **Alphabet** | 26 tiles, one per English letter, showing the sign MEDU uses for it. Tap to hear the sound and see full detail. |
 | 𓏣 **Cartouche** | Generate your name inside a royal oval, just like the pharaohs. Save as PNG or print. |
-| 𓏠 **Lessons** | 7 short lessons, from "What is a hieroglyph?" to Egyptian numbers. Progress saved automatically. |
+| 𓏠 **Lessons** | 7 short lessons, from "What is a hieroglyph?" to Egyptian numbers, each ending with a tap-the-sign question. Progress saved automatically. |
 | 𓉐 **Pharaohs** | 8 legendary rulers with their cartouche glyphs and full bio cards. |
 | 𓆣 **Practice** | Flashcards with streak counter + a 4×4 memory-match card game. |
 
