@@ -1,4 +1,4 @@
-import { useDialog, speak, speakSound, speakToken, fitGlyphs, useCompletedLessons } from "./shared.jsx";
+import { useDialog, speak, speakSound, speakToken, fitGlyphs, useCompletedLessons, saveCartoucheImage } from "./shared.jsx";
 
 // iOS Frame
 function IOSStatusBar({ dark = false, time = '9:41' }) {
@@ -134,7 +134,7 @@ function MobileTranslate() {
           <div style={{ padding: "0 16px" }}>
             <div style={{ background: M_SURFACE, border: "1px solid var(--hairline)", borderRadius: 16, padding: "12px 14px", marginBottom: 12 }}>
               <div style={{ fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", marginBottom: 4 }}>{mode === "toGlyph" ? "English" : "Hieroglyphs"}</div>
-              <textarea value={input} onChange={e => setInput(e.target.value)} placeholder={mode === "toGlyph" ? "Type your message..." : "Paste glyphs..."} rows={2}
+              <textarea aria-label={mode === "toGlyph" ? "Type in English" : "Paste hieroglyphs"} value={input} onChange={e => setInput(e.target.value)} placeholder={mode === "toGlyph" ? "Type your message..." : "Paste glyphs..."} rows={2}
                 style={{ width: "100%", background: "transparent", border: "none", outline: "none", fontSize: 17, color: "var(--papyrus)", resize: "none", letterSpacing: mode === "toGlyph" ? "0.02em" : "normal" }}/>
             </div>
 
@@ -202,11 +202,11 @@ function CartoucheCompact({ input, setInput }) {
     <div style={{ padding: "0 16px" }}>
       <div style={{ background: M_SURFACE, border: "1px solid var(--hairline)", borderRadius: 16, padding: 14, marginBottom: 16 }}>
         <div style={{ fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", marginBottom: 6 }}>Royal name</div>
-        <input value={input} onChange={e => setInput(e.target.value.toUpperCase().slice(0, 12))} placeholder="ALEX"
+        <input aria-label="Name for the cartouche" value={input} onChange={e => setInput(e.target.value.toUpperCase().slice(0, 12))} placeholder="ALEX"
           style={{ width: "100%", background: "transparent", border: "none", outline: "none", fontFamily: "var(--font-display)", fontSize: 22, letterSpacing: "0.12em", color: "var(--papyrus)", textAlign: "center" }}/>
       </div>
       <div style={{ display: "grid", placeItems: "center", padding: "20px 0" }}>
-        <svg viewBox="0 0 200 380" style={{ width: "70%", maxWidth: 240 }}>
+        <svg id="cartouche-svg" viewBox="0 0 200 380" style={{ width: "70%", maxWidth: 240 }}>
           <defs>
             <linearGradient id="cartGoldM" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#E8C36E"/><stop offset="50%" stopColor="#D4A24C"/><stop offset="100%" stopColor="#8C6A2A"/>
@@ -230,6 +230,9 @@ function CartoucheCompact({ input, setInput }) {
           })()}
         </svg>
       </div>
+      {tokens.length > 0 && (
+        <button onClick={() => saveCartoucheImage(document.querySelector("#cartouche-svg"), input, true)} style={{ width: "100%", padding: "14px", marginBottom: 16, background: "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12 }}>Save or share image</button>
+      )}
       {input && (
         <div style={{ background: M_SURFACE, border: "1px solid var(--hairline)", borderRadius: 12, padding: "10px 14px", marginTop: 8 }}>
           <div style={{ fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", marginBottom: 8 }}>Letter by letter</div>
