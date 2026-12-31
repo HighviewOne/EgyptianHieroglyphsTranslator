@@ -54,6 +54,7 @@
 
     --terracotta: #B8552E;
     --terracotta-bright: #D67244;
+    --terracotta-text: #E89368; /* readable on dark surfaces */
 
     --text: #F4E8C8;
     --text-dim: #C9B68A;
@@ -120,6 +121,9 @@
     color: inherit;
   }
 
+  /* Keyboard focus; text boxes on the main page have their own gold ring */
+  :focus-visible:not([data-dialog], .input, .textarea) { outline: 2px solid var(--gold-bright) !important; outline-offset: 2px; }
+
   /* ------------ TYPE ------------ */
   .h-display {
     font-family: var(--font-display);
@@ -161,6 +165,7 @@
   }
 
   .logo {
+    text-align: left;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -481,15 +486,19 @@
     }
   }
 
-  /* Print: only the cartouche */
+  /* Print: on the Cartouche tab, only the cartouche */
   @media print {
     html, body { background: #fff; }
     body::before, body::after { display: none; }
-    body * { visibility: hidden; transition: none !important; animation: none !important; }
-    #cartouche-svg, #cartouche-svg * { visibility: visible; }
+    * { transition: none !important; animation: none !important; }
+    /* other tabs: plain dark text on white */
+    body:not(:has(#cartouche-svg)) * { color: #000 !important; background: none !important; box-shadow: none !important; text-shadow: none !important; }
+    .topbar, .phone-link, footer, button.btn { display: none !important; }
+    body:has(#cartouche-svg) * { visibility: hidden; }
+    body #cartouche-svg, body #cartouche-svg * { visibility: visible !important; }
     #cartouche-svg {
       position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: auto; max-width: 80vw; height: 85vh;
+      width: auto !important; max-width: 80vw !important; height: 85vh !important;
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
   }
@@ -499,9 +508,9 @@
 
 <div id="root"></div>
 
-<!-- React + Babel -->
-<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+<!-- React 18.3.1, served from here so offline mode never depends on a CDN -->
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
 
 <!-- Data + helpers (shared with Medu Mobile.html) -->
 <script src="data.js"></script>

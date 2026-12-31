@@ -43,6 +43,7 @@
     --gold-glow: rgba(232, 195, 110, 0.45);
     --lapis: #4A82B8;
     --terracotta: #B8552E;
+    --terracotta-text: #E89368; /* readable on dark surfaces */
     --text: #F4E8C8;
     --text-dim: #C9B68A;
     --text-mute: #A08D68;
@@ -82,7 +83,10 @@
   .glyph { font-family: var(--font-glyph); line-height: 1; }
   #root { position: relative; z-index: 1; }
   button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
-  input, textarea { font-family: inherit; color: inherit; }
+  input, textarea { font-family: inherit; color: inherit; border-radius: 8px; }
+
+  /* Keyboard focus; text boxes on the main page have their own gold ring */
+  :focus-visible:not([data-dialog], .input, .textarea) { outline: 2px solid var(--gold-bright) !important; outline-offset: 2px; }
 
   @keyframes glyphCarveIn {
     0% { opacity: 0; transform: scale(0.5); filter: blur(6px); }
@@ -120,8 +124,8 @@
 
 <div id="root"></div>
 
-<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
 
 <!-- Data + helpers (shared with index.html) -->
 <script src="data.js"></script>

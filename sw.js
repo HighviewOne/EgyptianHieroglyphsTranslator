@@ -1,16 +1,13 @@
 // MEDU service worker: makes both pages work offline after the first visit.
 // Own files: network first (so updates show up as soon as you're online), cache as fallback.
-// Fonts and React from CDNs: cache first (they never change at these URLs).
+// Google Fonts: cache first (they never change at these URLs).
 const CACHE = "medu-v1";
 
 const OWN_FILES = [
   "./", "index.html", "Medu%20Mobile.html", "data.js", "dist/desktop.js", "dist/mobile.js",
+  "vendor/react.production.min.js", "vendor/react-dom.production.min.js",
   "manifest.webmanifest", "manifest-mobile.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png",
-];
-const CDN_FILES = [
-  "https://unpkg.com/react@18.3.1/umd/react.production.min.js",
-  "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js",
 ];
 // The font CSS lists the actual font files, so fetch it and cache those too.
 const FONT_CSS = [
@@ -22,8 +19,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await cache.addAll(OWN_FILES);
-    // Third-party files are best effort: a CDN hiccup shouldn't block install.
-    await Promise.allSettled(CDN_FILES.map(u => cache.add(new Request(u, { mode: "cors" }))));
+    // Fonts are best effort: a hiccup there shouldn't block install.
     await Promise.allSettled(FONT_CSS.map(async (u) => {
       const res = await fetch(u, { mode: "cors" });
       if (!res.ok) return;
