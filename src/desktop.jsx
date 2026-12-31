@@ -1,4 +1,4 @@
-import { useDialog, speak, speakSound, speakToken, fitGlyphs, useCompletedLessons } from "./shared.jsx";
+import { useDialog, speak, speakSound, speakToken, fitGlyphs, useCompletedLessons, saveCartoucheImage } from "./shared.jsx";
 
 // Translate + Cartouche + Daily Glyph screens
 function DailyGlyphCard() {
@@ -11,21 +11,20 @@ function DailyGlyphCard() {
         <div style={dailyStyles.meaning}>"{daily.meaning}"</div>
         <div style={dailyStyles.fact}>{daily.fact}</div>
       </div>
-      <div style={dailyStyles.right}>
-        <div className="glyph glyph-glow" style={dailyStyles.bigGlyph}>{daily.glyph}</div>
+      <div>
+        <div className="glyph glyph-glow daily-glyph" style={dailyStyles.bigGlyph}>{daily.glyph}</div>
       </div>
     </div>
   );
 }
 
 const dailyStyles = {
-  card: { display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: 32, padding: "28px 32px", marginBottom: 28, overflow: "hidden" },
+  card: { display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", marginBottom: 28, overflow: "hidden" },
   left: { display: "flex", flexDirection: "column", gap: 6, maxWidth: 520 },
   name: { fontFamily: "var(--font-display)", fontSize: 32, fontWeight: 700, color: "var(--papyrus)", marginTop: 8, letterSpacing: "0.06em" },
   meaning: { fontStyle: "italic", color: "var(--gold-bright)", fontSize: 16, marginBottom: 8 },
   fact: { color: "var(--text-dim)", fontSize: 14, lineHeight: 1.55 },
-  right: { paddingLeft: 24 },
-  bigGlyph: { fontSize: 120, color: "var(--gold-bright)" },
+  bigGlyph: { color: "var(--gold-bright)" },
 };
 
 function Translator() {
@@ -49,21 +48,21 @@ function Translator() {
 
 
   return (
-    <div className="surface-stone fade-up" style={tStyles.wrap}>
+    <div className="surface-stone fade-up panel">
       <div style={tStyles.header}>
         <div>
-          <div className="h-eyebrow">Spell it in hieroglyphs</div>
+          <h1 className="h-eyebrow">Spell it in hieroglyphs</h1>
           <p style={{color: "var(--text-mute)", fontSize: 13, lineHeight: 1.5, margin: "6px 0 0", maxWidth: 520}}>This spells English sounds with hieroglyph signs, the way foreign names like Cleopatra were written in cartouches. It doesn't translate into the ancient Egyptian language.</p>
         </div>
         <div style={tStyles.directionToggle}>
-          <button onClick={() => { setDirection("toGlyph"); setInput(""); }} style={{...tStyles.dirBtn, ...(direction === "toGlyph" ? tStyles.dirBtnActive : {})}}>English <span style={tStyles.arrow}>→</span> <span className="glyph">𓂀</span></button>
-          <button onClick={() => { setDirection("toEnglish"); setInput(""); }} style={{...tStyles.dirBtn, ...(direction === "toEnglish" ? tStyles.dirBtnActive : {})}}><span className="glyph">𓂀</span> <span style={tStyles.arrow}>→</span> English</button>
+          <button onClick={() => { setDirection("toGlyph"); setInput(""); }} className="dir-btn" style={{...tStyles.dirBtn, ...(direction === "toGlyph" ? tStyles.dirBtnActive : {})}}>English <span style={tStyles.arrow}>→</span> <span className="glyph">𓂀</span></button>
+          <button onClick={() => { setDirection("toEnglish"); setInput(""); }} className="dir-btn" style={{...tStyles.dirBtn, ...(direction === "toEnglish" ? tStyles.dirBtnActive : {})}}><span className="glyph">𓂀</span> <span style={tStyles.arrow}>→</span> English</button>
         </div>
       </div>
-      <div style={tStyles.body}>
+      <div className="spell-body">
         <div>
-          <label className="small-caps" style={{marginBottom: 8, display: "block"}}>{direction === "toGlyph" ? "Type in English" : "Paste hieroglyphs"}</label>
-          <textarea className="textarea" placeholder={direction === "toGlyph" ? "Try your name, or 'pharaoh ankh life'..." : "Paste 𓋹 𓄿 𓅓 ..."} value={input} onChange={(e) => setInput(e.target.value)} maxLength={direction === "toGlyph" ? 80 : 200} style={tStyles.textarea}/>
+          <label htmlFor="spell-input" className="small-caps" style={{marginBottom: 8, display: "block"}}>{direction === "toGlyph" ? "Type in English" : "Paste hieroglyphs"}</label>
+          <textarea id="spell-input" className="textarea" placeholder={direction === "toGlyph" ? "Try your name, or 'pharaoh ankh life'..." : "Paste 𓋹 𓄿 𓅓 ..."} value={input} onChange={(e) => setInput(e.target.value)} maxLength={direction === "toGlyph" ? 80 : 200} style={tStyles.textarea}/>
           <div style={tStyles.inputFoot}>
             <span className="muted" style={{fontSize: 12}}>{direction === "toGlyph" ? `${input.length}/80 characters` : "Try copying glyphs from any other tab"}</span>
             {input && <button onClick={() => setInput("")} style={tStyles.clearBtn}>clear</button>}
@@ -125,13 +124,11 @@ function Translator() {
 }
 
 const tStyles = {
-  wrap: { padding: "28px 32px", marginBottom: 28 },
   header: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16, marginBottom: 22, paddingBottom: 18, borderBottom: "1px solid var(--hairline)" },
   directionToggle: { display: "flex", background: "var(--bg-deep)", borderRadius: 10, padding: 4, border: "1px solid var(--hairline)" },
-  dirBtn: { padding: "10px 16px", fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-mute)", background: "transparent", border: "none", borderRadius: 7, cursor: "pointer", display: "flex", alignItems: "center", gap: 8, transition: "all 0.15s" },
+  dirBtn: { fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-mute)", background: "transparent", border: "none", borderRadius: 7, cursor: "pointer", display: "flex", alignItems: "center", gap: 8, transition: "all 0.15s" },
   dirBtnActive: { background: "linear-gradient(180deg, rgba(212,162,76,0.15), rgba(212,162,76,0.05))", color: "var(--papyrus)", boxShadow: "inset 0 0 0 1px var(--hairline-strong)" },
   arrow: { color: "var(--gold)", opacity: 0.7 },
-  body: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 28 },
   textarea: { fontSize: 18, letterSpacing: "0.04em" },
   inputFoot: { display: "flex", justifyContent: "space-between", marginTop: 8 },
   clearBtn: { fontSize: 11, color: "var(--text-mute)", letterSpacing: "0.1em", textTransform: "uppercase" },
@@ -157,57 +154,19 @@ function Cartouche() {
   const [orientation, setOrientation] = React.useState("vertical");
   const tokens = window.translateToGlyphs(name).filter(t => t.type !== "space" && t.type !== "punct");
 
-  const handleShareImage = async () => {
-    const svg = document.querySelector("#cartouche-svg");
-    if (!svg) return;
-    // An SVG drawn as an <img> can't use the page's web fonts, so draw the shapes from the SVG
-    // and paint the glyphs onto the canvas ourselves with the loaded Noto font.
-    const texts = Array.from(svg.querySelectorAll("text"));
-    const shapes = svg.cloneNode(true);
-    shapes.querySelectorAll("text").forEach(t => t.remove());
-    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(shapes)], { type: "image/svg+xml" }));
-    const img = new Image();
-    img.onload = async () => {
-      const vb = svg.viewBox.baseVal;
-      const scale = 2;
-      const canvas = document.createElement("canvas");
-      canvas.width = vb.width * scale;
-      canvas.height = vb.height * scale;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#0E0A05";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
-      try { await document.fonts.load(`64px "Noto Sans Egyptian Hieroglyphs"`, texts.map(t => t.textContent).join("")); } catch {}
-      ctx.textAlign = "center";
-      for (const t of texts) {
-        const cs = getComputedStyle(t);
-        ctx.font = `${parseFloat(cs.fontSize) * scale}px ${cs.fontFamily}`;
-        ctx.fillStyle = t.getAttribute("fill") || "#E8C36E";
-        ctx.fillText(t.textContent, Number(t.getAttribute("x")) * scale, Number(t.getAttribute("y")) * scale);
-      }
-      canvas.toBlob(blob => {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `cartouche-${name || "royal"}.png`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      });
-    };
-    img.src = url;
-  };
+  const handleSaveImage = () => saveCartoucheImage(document.querySelector("#cartouche-svg"), name);
 
   return (
-    <div className="surface-stone fade-up" style={cStyles.wrap}>
+    <div className="surface-stone fade-up panel">
       <div style={cStyles.header}>
         <div className="h-eyebrow">Royal Cartouche</div>
-        <h2 style={cStyles.title}>Your name in pharaoh's writing</h2>
+        <h1 style={cStyles.title}>Your name in pharaoh's writing</h1>
         <p style={cStyles.sub}>A cartouche is the oval rope-loop scribes drew around royal names — a magical protection that locked the name inside.</p>
       </div>
-      <div style={cStyles.body}>
-        <div style={cStyles.controls}>
-          <label className="small-caps" style={{display: "block", marginBottom: 8}}>Enter a name</label>
-          <input className="input" placeholder="e.g. ALEX" value={name} onChange={(e) => setName(e.target.value.toUpperCase().slice(0, 14))} style={{fontSize: 22, letterSpacing: "0.1em", textAlign: "center", fontFamily: "var(--font-display)"}}/>
+      <div className="cart-body">
+        <div className="cart-controls">
+          <label htmlFor="cartouche-name" className="small-caps" style={{display: "block", marginBottom: 8}}>Enter a name</label>
+          <input id="cartouche-name" className="input" placeholder="e.g. ALEX" value={name} onChange={(e) => setName(e.target.value.toUpperCase().slice(0, 14))} style={{fontSize: 22, letterSpacing: "0.1em", textAlign: "center", fontFamily: "var(--font-display)"}}/>
           <div style={{marginTop: 22}}>
             <label className="small-caps" style={{display: "block", marginBottom: 8}}>Orientation</label>
             <div style={cStyles.toggle}>
@@ -217,12 +176,12 @@ function Cartouche() {
           </div>
           {name && (
             <div style={cStyles.actions}>
-              <button className="btn btn-primary" onClick={handleShareImage}>⬇ Save as image</button>
+              <button className="btn btn-primary" onClick={handleSaveImage}>⬇ Save as image</button>
               <button className="btn btn-ghost" onClick={() => window.print()}>Print</button>
             </div>
           )}
           {name && (
-            <div style={cStyles.breakdown}>
+            <div className="cart-breakdown">
               <div className="small-caps" style={{marginBottom: 10}}>Letter by letter</div>
               {tokens.map((t, i) => (
                 <div key={i} style={cStyles.bdRow}>
@@ -234,7 +193,7 @@ function Cartouche() {
             </div>
           )}
         </div>
-        <div style={cStyles.display}>
+        <div className="cart-display">
           <CartoucheSvg tokens={tokens} orientation={orientation}/>
         </div>
       </div>
@@ -301,22 +260,17 @@ function CartoucheSvg({ tokens, orientation }) {
 }
 
 const cStyles = {
-  wrap: { padding: "28px 32px", marginBottom: 28 },
   header: { marginBottom: 28 },
   title: { fontFamily: "var(--font-display)", fontSize: 28, color: "var(--papyrus)", margin: "8px 0", letterSpacing: "0.04em" },
   sub: { color: "var(--text-dim)", fontSize: 14, maxWidth: 580, lineHeight: 1.55 },
-  body: { display: "grid", gridTemplateColumns: "minmax(280px, 360px) 1fr", gap: 36, alignItems: "start" },
-  controls: { display: "flex", flexDirection: "column" },
   toggle: { display: "flex", gap: 6, background: "var(--bg-deep)", padding: 4, borderRadius: 8, border: "1px solid var(--hairline)" },
   tBtn: { flex: 1, padding: "10px 12px", fontSize: 12, fontWeight: 600, color: "var(--text-mute)", borderRadius: 6, letterSpacing: "0.1em", textTransform: "uppercase" },
   tBtnA: { background: "rgba(212,162,76,0.15)", color: "var(--papyrus)", boxShadow: "inset 0 0 0 1px var(--hairline-strong)" },
   actions: { display: "flex", gap: 10, marginTop: 24, flexWrap: "wrap" },
-  breakdown: { marginTop: 28, paddingTop: 20, borderTop: "1px solid var(--hairline)" },
   bdRow: { display: "grid", gridTemplateColumns: "32px 48px 1fr", alignItems: "center", gap: 12, padding: "6px 0" },
   bdLetter: { fontFamily: "var(--font-display)", fontWeight: 700, color: "var(--gold)", letterSpacing: "0.1em" },
   bdGlyph: { fontFamily: "var(--font-glyph)", fontSize: 28, color: "var(--gold-bright)" },
   bdName: { fontSize: 13, color: "var(--text-mute)" },
-  display: { background: "radial-gradient(ellipse at center, rgba(212,162,76,0.08), transparent 70%)", minHeight: 480, display: "grid", placeItems: "center", padding: 24 },
 };
 
 Object.assign(window, { DailyGlyphCard, Translator, Cartouche });
@@ -391,7 +345,7 @@ function Lessons() {
       <div className="page-header">
         <div className="h-eyebrow">Lessons</div>
         <h1 className="page-title">From scratch to scribe</h1>
-        <p className="page-subtitle">Six short lessons. By the end you'll know how hieroglyphs work, how to read them, and how they were finally cracked after 1,400 years of silence.</p>
+        <p className="page-subtitle">{window.LESSONS.length} short lessons. By the end you'll know how hieroglyphs work, how to read them, and how they were finally cracked after 1,400 years of silence.</p>
       </div>
       <div style={lStyles.progress}>
         <div style={lStyles.progressBar}><div style={{...lStyles.progressFill, width: `${(completed.length / window.LESSONS.length) * 100}%`}}/></div>
@@ -692,6 +646,7 @@ function MatchGame() {
   const [moves, setMoves] = React.useState(0);
   const [startTime, setStartTime] = React.useState(Date.now());
   const [now, setNow] = React.useState(Date.now());
+  const flipTimer = React.useRef(null); // the pending "match" or "turn back" of the last pair
   const allMatched = matched.size === tiles.length;
 
   React.useEffect(() => {
@@ -708,12 +663,12 @@ function MatchGame() {
       setMoves(m => m + 1);
       const [a, b] = next;
       if (tiles[a].pairId === tiles[b].pairId) {
-        setTimeout(() => { setMatched(prev => new Set([...prev, a, b])); setFlipped([]); }, 500);
-      } else { setTimeout(() => setFlipped([]), 900); }
+        flipTimer.current = setTimeout(() => { setMatched(prev => new Set([...prev, a, b])); setFlipped([]); }, 500);
+      } else { flipTimer.current = setTimeout(() => setFlipped([]), 900); }
     }
   };
 
-  const restart = () => { setTiles(makeBoard()); setFlipped([]); setMatched(new Set()); setMoves(0); setStartTime(Date.now()); setNow(Date.now()); };
+  const restart = () => { clearTimeout(flipTimer.current); setTiles(makeBoard()); setFlipped([]); setMatched(new Set()); setMoves(0); setStartTime(Date.now()); setNow(Date.now()); };
   const seconds = Math.floor((now - startTime) / 1000);
 
   if (allMatched) {
@@ -814,6 +769,8 @@ function App() {
         </div>
       </header>
 
+      <a className="phone-link" href="Medu%20Mobile.html">On a phone? Open the touch version <span aria-hidden="true">→</span></a>
+
       <main className="page">
         {route === "translate" && (<><window.DailyGlyphCard/><window.Translator/></>)}
         {route === "alphabet"  && <window.Alphabet/>}
@@ -824,7 +781,7 @@ function App() {
       </main>
 
       <footer style={footerStyles.footer}>
-        <div style={footerStyles.footerInner}>
+        <div className="footer-inner">
           <div style={footerStyles.footerCol}>
             <div className="h-eyebrow" style={{marginBottom: 6}}>MEDU NETJER</div>
             <div style={{color: "var(--text-mute)", fontSize: 13, lineHeight: 1.55, maxWidth: 360}}>A learning playground for ancient Egyptian hieroglyphs. Spell words in glyphs, decode them, study the pharaohs, and earn your scribe's title.</div>
@@ -845,7 +802,6 @@ function App() {
 
 const footerStyles = {
   footer: { borderTop: "1px solid var(--hairline)", padding: "32px 28px", marginTop: 60, background: "linear-gradient(180deg, transparent, rgba(0,0,0,0.4))" },
-  footerInner: { maxWidth: 1400, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 40, alignItems: "center" },
   footerCol: { display: "flex", flexDirection: "column" },
   footerGlyphs: { display: "flex", gap: 18, fontSize: 32, color: "var(--gold-deep)", opacity: 0.7, fontFamily: "var(--font-glyph)" },
 };

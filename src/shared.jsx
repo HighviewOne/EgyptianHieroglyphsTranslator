@@ -81,3 +81,54 @@ export function useCompletedLessons() {
   });
   return [completed, toggle];
 }
+
+// Save the cartouche SVG as a PNG. With `share`, phones that can share files get the share
+// sheet (which includes "Save Image"); everything else downloads the file.
+export async function saveCartoucheImage(svg, name, share = false) {
+  if (!svg) return;
+  // An SVG drawn as an <img> can't use the page's web fonts, so draw the shapes from the SVG
+  // and paint the glyphs onto the canvas ourselves with the loaded Noto font.
+  const vb = svg.viewBox.baseVal;
+  const scale = Math.max(2, 1280 / vb.height);
+  const texts = Array.from(svg.querySelectorAll("text"));
+  const shapes = svg.cloneNode(true);
+  shapes.querySelectorAll("text").forEach(t => t.remove());
+  // Firefox won't draw an SVG image that has no size of its own.
+  shapes.removeAttribute("style");
+  shapes.setAttribute("width", vb.width);
+  shapes.setAttribute("height", vb.height);
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(shapes)], { type: "image/svg+xml" }));
+  const img = new Image();
+  img.src = url;
+  try { await img.decode(); } catch { return; } finally { URL.revokeObjectURL(url); }
+  const canvas = document.createElement("canvas");
+  canvas.width = vb.width * scale;
+  canvas.height = vb.height * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#0E0A05";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  try { await document.fonts.load(`64px "Noto Sans Egyptian Hieroglyphs"`, texts.map(t => t.textContent).join("")); } catch {}
+  ctx.textAlign = "center";
+  for (const t of texts) {
+    const cs = getComputedStyle(t);
+    ctx.font = `${parseFloat(cs.fontSize) * scale}px ${cs.fontFamily}`;
+    ctx.fillStyle = t.getAttribute("fill") || "#E8C36E";
+    ctx.fillText(t.textContent, Number(t.getAttribute("x")) * scale, Number(t.getAttribute("y")) * scale);
+  }
+  const blob = await new Promise(done => canvas.toBlob(done));
+  if (!blob) return;
+  const filename = `cartouche-${name.trim() || "royal"}.png`;
+  if (share && navigator.canShare) {
+    const files = [new File([blob], filename, { type: "image/png" })];
+    if (navigator.canShare({ files })) {
+      try { await navigator.share({ files }); return; }
+      catch (e) { if (e.name === "AbortError") return; } // closed the share sheet; other errors fall back to a download
+    }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
