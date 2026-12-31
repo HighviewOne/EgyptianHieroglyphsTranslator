@@ -97,7 +97,7 @@ export function useCompletedLessons() {
 }
 
 // Save the cartouche SVG as a PNG. With `share`, phones that can share files get the share
-// sheet (which includes "Save Image"); everything else downloads the file. True if it was saved or shared.
+// sheet (which includes "Save Image"); everything else downloads the file. Returns "saved", "shared", or false if neither happened.
 export async function saveCartoucheImage(svg, name, share = false) {
   if (!svg) return false;
   // An SVG drawn as an <img> can't use the page's web fonts, so draw the shapes from the SVG
@@ -136,7 +136,7 @@ export async function saveCartoucheImage(svg, name, share = false) {
   if (share && navigator.canShare) {
     const files = [new File([blob], filename, { type: "image/png" })];
     if (navigator.canShare({ files })) {
-      try { await navigator.share({ files }); return true; }
+      try { await navigator.share({ files }); return "shared"; }
       catch (e) { if (e.name === "AbortError") return false; } // closed the share sheet; other errors fall back to a download
     }
   }
@@ -145,7 +145,7 @@ export async function saveCartoucheImage(svg, name, share = false) {
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  return true;
+  return "saved";
 }
 
 // The longest name a cartouche holds. The input stops there, so say so.

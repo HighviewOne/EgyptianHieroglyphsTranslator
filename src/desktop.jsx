@@ -540,6 +540,7 @@ function Practice() {
         </button>
       </div>
       {mode === "flash" ? <Flashcards/> : <MatchGame/>}
+      <p style={{ color: "var(--text-mute)", fontSize: 14, lineHeight: 1.55, marginTop: 18, textAlign: "center" }}>{window.VOWEL_NOTE}</p>
     </div>
   );
 }
@@ -630,7 +631,7 @@ const fStyles = {
   cardArea: { display: "flex", flexDirection: "column", alignItems: "center", gap: 28, paddingTop: 12 },
   prompt: { fontSize: 14, color: "var(--text-mute)", letterSpacing: "0.1em", textTransform: "uppercase", fontFamily: "var(--font-display)" },
   glyphBox: { width: "100%", maxWidth: 320, aspectRatio: "1 / 1", background: "radial-gradient(ellipse at center, rgba(212,162,76,0.12), transparent 70%), linear-gradient(180deg, #2a1f10, #15100a)", border: "1px solid var(--hairline-strong)", borderRadius: 16, display: "grid", placeItems: "center", boxShadow: "inset 0 2px 12px rgba(0,0,0,0.5), 0 20px 40px -20px rgba(0,0,0,0.6)", animation: "glyphCarveIn 0.5s ease-out" },
-  bigGlyph: { fontSize: 180, color: "var(--gold-bright)", textShadow: "0 0 24px var(--gold-glow)" },
+  bigGlyph: { fontSize: "min(180px, 40vw)", color: "var(--gold-bright)", textShadow: "0 0 24px var(--gold-glow)" },
   options: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(80px, 1fr))", gap: 12, width: "100%", maxWidth: 480 },
   option: { padding: "18px 20px", fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 600, letterSpacing: "0.1em", color: "var(--papyrus)", background: "linear-gradient(180deg, var(--surface-2), var(--surface))", border: "1px solid var(--hairline)", borderRadius: 10, cursor: "pointer", transition: "all 0.15s" },
   optionRight: { background: "linear-gradient(180deg, rgba(212,162,76,0.3), rgba(212,162,76,0.1))", border: "1px solid var(--gold)", color: "var(--gold-bright)", boxShadow: "0 0 0 3px rgba(212,162,76,0.2), 0 8px 24px rgba(212,162,76,0.3)" },
@@ -662,6 +663,7 @@ function MatchGame() {
 
   const handleFlip = (i) => {
     if (flipped.length >= 2 || flipped.includes(i) || matched.has(i)) return;
+    if (!flipped.length) setMessage(""); // a new turn: drop the last result
     const next = [...flipped, i];
     setFlipped(next);
     if (next.length === 2) {
@@ -782,7 +784,7 @@ function App() {
       <a className="phone-link" href="Medu%20Mobile.html">On a phone? Open the touch version <span aria-hidden="true">→</span></a>
 
       <main className="page">
-        {route === "translate" && (<><window.DailyGlyphCard/><window.Translator text={text} setText={setText}/></>)}
+        {route === "translate" && (<><window.Translator text={text} setText={setText}/><window.DailyGlyphCard/></>)}
         {route === "alphabet"  && <window.Alphabet/>}
         {route === "cartouche" && <window.Cartouche text={text} setText={setText}/>}
         {route === "lessons"   && <window.Lessons/>}
