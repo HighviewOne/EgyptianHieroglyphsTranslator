@@ -17,7 +17,7 @@ window.ALPHABET = [
   { letter: "I", glyph: "𓇋", name: "Reed",            sound: "ee",  hint: "Same reed — short or long I" },
   { letter: "J", glyph: "𓆓", name: "Cobra",           sound: "dj",  hint: "A resting cobra — the 'DJ' sound" },
   { letter: "K", glyph: "𓎡", name: "Basket",          sound: "k",   hint: "A handled basket — 'K'" },
-  { letter: "L", glyph: "𓃭", name: "Lion",            sound: "l",   hint: "A recumbent lion — 'L'" },
+  { letter: "L", glyph: "𓃭", name: "Lion",            sound: "l",   hint: "A recumbent lion — used for 'L' in later foreign names like Cleopatra" },
   { letter: "M", glyph: "𓅓", name: "Owl",             sound: "m",   hint: "An owl — 'M'" },
   { letter: "N", glyph: "𓈖", name: "Water ripple",    sound: "n",   hint: "A ripple of water — 'N'" },
   { letter: "O", glyph: "𓅱", name: "Quail chick",     sound: "oo",  hint: "Egyptian used W for O sounds" },
@@ -83,13 +83,13 @@ window.PHARAOHS = [
 ];
 
 window.LESSONS = [
-  { id: 1, title: "What is a hieroglyph?", duration: "3 min", icon: "𓂀", summary: "The basics — pictures that became writing.", content: [{ type: "p", text: "Around 3200 BCE, Egyptian scribes invented one of the world's first writing systems. They called it medu netjer — 'words of the gods.'" }, { type: "p", text: "Each picture, called a hieroglyph, could mean three different things: a sound, an idea, or a hint about what the surrounding word means." }, { type: "showcase", glyphs: ["𓁹", "𓅓", "𓇳", "𓉐"], caption: "Eye, owl, sun, house — each one is both a picture AND a sound (ir, m, ra, per)." }, { type: "p", text: "Scribes carved them on tomb walls, painted them on coffins, and brushed them onto papyrus scrolls. For over 3,000 years, only specially trained scribes could read them." }] },
-  { id: 2, title: "The 24 sound signs", duration: "5 min", icon: "𓄿", summary: "Hieroglyphs that work like letters of an alphabet.", content: [{ type: "p", text: "Most of the 1,000+ hieroglyphs are complex symbols, but 24 special signs work like our alphabet — each one stands for a single consonant sound." }, { type: "p", text: "Egyptian writing usually skipped vowels (like writing 'CT' for 'CAT'). To write an English name in hieroglyphs today, we borrow these signs to spell out its sounds. That is spelling, not translation: the result is still an English word." }, { type: "showcase", glyphs: ["𓄿", "𓃀", "𓂧", "𓆑", "𓅓", "𓈖", "𓂋", "𓏏"], caption: "Eight of the 24 uniliteral signs." }, { type: "tip", text: "Try the Alphabet tab to see the sign MEDU uses for each English letter — tap any glyph to hear its sound." }] },
-  { id: 3, title: "Reading direction", duration: "2 min", icon: "𓅓", summary: "Which way does it read? Look at the animals.", content: [{ type: "p", text: "Hieroglyphs can be read right-to-left, left-to-right, or even top-to-bottom — Egyptian scribes were flexible." }, { type: "p", text: "The secret: look at which way the animals and people face. They always face the START of the line. If the owl faces left, start at the left and read to the right." }, { type: "showcase", glyphs: ["𓅓", "𓆑", "𓃭"], caption: "These animals face left — so this line reads LEFT to RIGHT." }] },
-  { id: 4, title: "The cartouche", duration: "4 min", icon: "𓍷", summary: "The oval loop that protects a royal name.", content: [{ type: "p", text: "When scribes wrote a pharaoh's name, they drew an oval loop around it — called a cartouche. The loop was meant to magically protect the name from harm." }, { type: "p", text: "It was the discovery of cartouches on the Rosetta Stone that let scholars finally crack the hieroglyphic code in 1822." }, { type: "showcase", glyphs: ["𓍷"], caption: "An empty cartouche, ready for a royal name." }, { type: "tip", text: "Try the Cartouche maker to write your own name in a royal oval." }] },
-  { id: 5, title: "Sacred symbols", duration: "4 min", icon: "𓋹", summary: "Ankh, Eye of Horus, scarab — what they meant.", content: [{ type: "p", text: "Some hieroglyphs weren't just letters — they were sacred symbols carried as amulets and painted on tombs for protection in the afterlife." }, { type: "glyphCard", glyph: "𓋹", title: "Ankh", text: "Life. The key of life, held by gods to grant immortality." }, { type: "glyphCard", glyph: "𓂀", title: "Eye of Horus", text: "Protection and healing. The eye Horus lost battling his uncle Set." }, { type: "glyphCard", glyph: "𓆣", title: "Scarab", text: "Rebirth. The beetle that rolls the sun across the sky each day." }, { type: "glyphCard", glyph: "𓊽", title: "Djed", text: "Stability. The spine of the god Osiris." }] },
-  { id: 6, title: "Cracking the code", duration: "5 min", icon: "𓊪", summary: "How Champollion decoded hieroglyphs from a stone.", content: [{ type: "p", text: "The last known hieroglyphic inscription was carved at Philae in 394 CE. Soon after, no one on Earth could read them — the knowledge was lost for about 1,400 years." }, { type: "p", text: "In 1799, Napoleon's soldiers found a black stone near Rosetta, Egypt. It had the same text carved three times: in Greek, in Demotic, and in hieroglyphs." }, { type: "p", text: "The English scientist Thomas Young worked out some of the signs in the cartouche of 'PTOLEMY.' Building on that, a young Frenchman, Jean-François Champollion, cracked the whole system in 1822." }, { type: "showcase", glyphs: ["𓊪", "𓏏", "𓍯", "𓃭", "𓐝", "𓇌", "𓋴"], caption: "P-T-O-L-M-Y-S — the cartouche that started it all." }] },
-  { id: 7, title: "Counting like a scribe", duration: "3 min", icon: "𓆼", summary: "Strokes, coils and lotus plants — Egyptian numbers.", content: [{ type: "p", text: "Egyptians counted in tens, as we do, but they had no zero digit and no place value. Each power of ten had its own sign, written as many times as needed." }, { type: "showcase", glyphs: ["𓏺", "𓎆", "𓍢", "𓆼", "𓂭", "𓆐", "𓁨"], caption: "1, 10, 100, 1,000, 10,000, 100,000 and 1,000,000." }, { type: "p", text: "The signs are pictures: a stroke, a cattle hobble, a coil of rope, a lotus plant, a finger, a tadpole, and Heh, a kneeling god with raised arms whose sign also meant 'millions' or 'eternity.'" }, { type: "p", text: "To read a number, add up the signs. Order doesn't change the value, but scribes wrote the biggest signs first." }, { type: "showcase", glyphs: ["𓆼", "𓆼", "𓎆", "𓎆", "𓏺", "𓏺", "𓏺", "𓏺", "𓏺", "𓏺"], caption: "2,026 = two lotus plants, two hobbles and six strokes." }, { type: "tip", text: "Type any number in the Spell tab to see it written the Egyptian way." }, { type: "link", href: "https://highviewone.github.io/EgyptianMath/#numbers", glyph: "𓍢", title: "Temple of Numbers", text: "Our sister site on Egyptian math: a numeral converter, a reading quiz, then fractions and geometry." }] },
+  { id: 1, title: "What is a hieroglyph?", duration: "1 min", icon: "𓂀", summary: "The basics — pictures that became writing.", content: [{ type: "p", text: "Around 3200 BCE, Egyptian scribes invented one of the world's first writing systems. They called it medu netjer — 'words of the gods.'" }, { type: "p", text: "Each picture, called a hieroglyph, could mean three different things: a sound, an idea, or a hint about what the surrounding word means." }, { type: "showcase", glyphs: ["𓁹", "𓅓", "𓇳", "𓉐"], caption: "Eye, owl, sun, house. Each is a picture AND a sound: in Egyptian the eye sounded like 'ir', the owl 'm', the sun 'ra' and the house 'per'." }, { type: "p", text: "Scribes carved them on tomb walls, painted them on coffins, and brushed them onto papyrus scrolls. For over 3,000 years, only specially trained scribes could read them." }] },
+  { id: 2, title: "The 24 sound signs", duration: "1 min", icon: "𓄿", summary: "Hieroglyphs that work like letters of an alphabet.", content: [{ type: "p", text: "Most of the 1,000+ hieroglyphs are complex symbols, but 24 special signs work like our alphabet — each one stands for a single consonant sound." }, { type: "p", text: "Egyptian writing usually skipped vowels (like writing 'CT' for 'CAT'). To write an English name in hieroglyphs today, we borrow these signs to spell out its sounds. That is spelling, not translation: the result is still an English word." }, { type: "showcase", glyphs: ["𓄿", "𓃀", "𓂧", "𓆑", "𓅓", "𓈖", "𓂋", "𓏏"], caption: "Vulture A, foot B, hand D, viper F, owl M, water N, mouth R, bread T — eight of the 24 sound signs." }, { type: "tip", text: "Try the Alphabet tab to see the sign MEDU uses for each English letter — tap any glyph to hear its sound." }] },
+  { id: 3, title: "Reading direction", duration: "1 min", icon: "𓅓", summary: "Which way does it read? Look at the animals.", content: [{ type: "p", text: "Hieroglyphs can be read right-to-left, left-to-right, or even top-to-bottom — Egyptian scribes were flexible." }, { type: "p", text: "The secret: look at which way the animals and people face. They always face the START of the line. If the owl faces left, start at the left and read to the right." }, { type: "showcase", glyphs: ["𓅓", "𓆑", "𓃭"], caption: "These animals face left — so this line reads LEFT to RIGHT." }] },
+  { id: 4, title: "The cartouche", duration: "1 min", icon: "𓍷", summary: "The oval loop that protects a royal name.", content: [{ type: "p", text: "When scribes wrote a pharaoh's name, they drew an oval loop around it — called a cartouche. The loop was meant to magically protect the name from harm." }, { type: "p", text: "Cartouches helped crack the code. Scholars compared Ptolemy's name on the Rosetta Stone with other royal names, such as Cleopatra's on an obelisk from Philae, and by 1822 they could read the signs." }, { type: "showcase", glyphs: ["𓍷"], caption: "An empty cartouche, ready for a royal name." }, { type: "tip", text: "Try the Cartouche maker to write your own name in a royal oval." }] },
+  { id: 5, title: "Sacred symbols", duration: "1 min", icon: "𓋹", summary: "Ankh, Eye of Horus, scarab — what they meant.", content: [{ type: "p", text: "Some hieroglyphs weren't just letters — they were sacred symbols carried as amulets and painted on tombs for protection in the afterlife." }, { type: "glyphCard", glyph: "𓋹", title: "Ankh", text: "Life. The key of life, held by gods to grant immortality." }, { type: "glyphCard", glyph: "𓂀", title: "Eye of Horus", text: "Protection and healing. The eye Horus lost battling his uncle Set." }, { type: "glyphCard", glyph: "𓆣", title: "Scarab", text: "Rebirth. The beetle that rolls the sun across the sky each day." }, { type: "glyphCard", glyph: "𓊽", title: "Djed", text: "Stability. The spine of the god Osiris." }] },
+  { id: 6, title: "Cracking the code", duration: "1 min", icon: "𓃭", summary: "How Champollion decoded hieroglyphs from a stone.", content: [{ type: "p", text: "The last known hieroglyphic inscription was carved at Philae in 394 CE. Soon after, no one on Earth could read them — the knowledge was lost for about 1,400 years." }, { type: "p", text: "In 1799, Napoleon's soldiers found a dark grey stone near Rosetta, Egypt. It had the same text carved three times: in Greek, in Demotic, and in hieroglyphs." }, { type: "p", text: "The English scientist Thomas Young worked out some of the signs in the cartouche of 'PTOLEMY.' Building on that, a young Frenchman, Jean-François Champollion, cracked the whole system in 1822." }, { type: "showcase", glyphs: ["𓊪", "𓏏", "𓍯", "𓃭", "𓐝", "𓇌", "𓋴"], caption: "P-T-O-L-M-Y-S — the cartouche that started it all." }] },
+  { id: 7, title: "Counting like a scribe", duration: "1 min", icon: "𓆼", summary: "Strokes, coils and lotus plants — Egyptian numbers.", content: [{ type: "p", text: "Egyptians counted in tens, as we do, but they had no zero digit and no place value. Each power of ten had its own sign, written as many times as needed." }, { type: "showcase", glyphs: ["𓏺", "𓎆", "𓍢", "𓆼", "𓂭", "𓆐", "𓁨"], caption: "1, 10, 100, 1,000, 10,000, 100,000 and 1,000,000." }, { type: "p", text: "The signs are pictures: a stroke, a cattle hobble, a coil of rope, a lotus plant, a finger, a tadpole, and Heh, a kneeling god with raised arms whose sign also meant 'millions' or 'eternity.'" }, { type: "p", text: "To read a number, add up the signs. Order doesn't change the value, but scribes wrote the biggest signs first." }, { type: "showcase", glyphs: ["𓆼", "𓆼", "𓎆", "𓎆", "𓏺", "𓏺", "𓏺", "𓏺", "𓏺", "𓏺"], caption: "2,026 = two lotus plants, two hobbles and six strokes." }, { type: "tip", text: "Type any number in the Spell tab to see it written the Egyptian way." }, { type: "link", href: "https://highviewone.github.io/EgyptianMath/#numbers", glyph: "𓍢", title: "Temple of Numbers", text: "Our sister site on Egyptian math: a numeral converter, a reading quiz, then fractions and geometry." }] },
 ];
 
 window.PRACTICE_DECK = [
@@ -162,21 +162,35 @@ function numberTokens(digits) {
 window.CH_AS_K = new Set(`
 ache anchor archaeology architect archive character chaos chasm chemical chemist chemistry chord chorus
 christ echo mechanic michael monarch orchestra orchid psyche psychology rachel stomach zachary
+michaela nicholas rachael zach
 `.trim().split(/\s+/).map(w => w.toUpperCase()));
-const chIsK = (word, i) => /[^AEIOUY]/.test(word[i + 2] || "A") || word[i - 1] === "S" ||
-  window.CH_AS_K.has(word) || window.CH_AS_K.has(word.replace(/(ES|S|ED|ING)$/, ""));
+// Not before a consonant that starts an ending or second word (enrichment, richly, Richmond), nor in TCH.
+const SOFT_CH_ENDING = /^(MENT|LY|LESS|NESS|FUL|MAN|MEN|MOND|MARK|BOX)/;
+const chIsK = (word, i) => {
+  if (word[i - 1] === "T") return false;
+  const stem = word.replace(/(ES|S|ED|ING)$/, ""); // aching → ACH, so try ACHE too
+  if ([word, stem, stem + "E"].some(w => window.CH_AS_K.has(w))) return true;
+  return word[i - 1] === "S" || (/[B-DF-HJ-NP-TV-XZ]/.test(word[i + 2] || "") && !SOFT_CH_ENDING.test(word.slice(i + 2)));
+};
+
+// Latin letters that Unicode doesn't split into a plain letter plus an accent.
+const LATIN_SPELLINGS = { "Ł": "L", "Ø": "O", "Đ": "D", "Ð": "TH", "Þ": "TH", "Æ": "AE", "Œ": "OE" };
+// Whole characters as people see them, so an emoji stays in one piece.
+const graphemes = (text) => typeof Intl !== "undefined" && Intl.Segmenter
+  ? Array.from(new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text), s => s.segment) : Array.from(text);
 
 window.translateToGlyphs = function(input) {
   // José → JOSE: drop accents so every Latin letter gets a sign.
   // 1,000,000 → 1000000 so thousands separators don't split a number.
-  const text = (input || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase()
+  const text = (input || "").normalize("NFD").replace(/([A-Za-z])[\u0300-\u036f]+/g, "$1").normalize("NFC").toUpperCase()
+    .replace(/[ŁØĐÐÞÆŒ]/g, c => LATIN_SPELLINGS[c])
     .replace(/(\d),(?=\d{3}(?!\d))/g, "$1");
   const tokens = [];
-  const words = text.split(/(\s+|[^A-Z0-9])/);
+  const words = text.split(/(\s+|[^A-Z0-9\s]+)/);
   for (const word of words) {
     if (!word) continue;
     if (/^\s+$/.test(word)) { tokens.push({ char: " ", glyph: " ", name: "space", type: "space" }); continue; }
-    if (/^[^A-Z0-9]$/.test(word)) { tokens.push({ char: word, glyph: word, name: "punctuation", type: "punct" }); continue; }
+    if (/^[^A-Z0-9]/.test(word)) { for (const g of graphemes(word)) tokens.push({ char: g, glyph: g, name: "punctuation", type: "punct" }); continue; }
     const wordMatch = window.WORD_GLYPHS.find(w => w.word === word);
     if (wordMatch) { tokens.push({ char: word.toLowerCase(), glyph: wordMatch.glyph, name: wordMatch.meaning, type: "word" }); continue; }
     let i = 0;
@@ -293,20 +307,28 @@ window.translateFromGlyphs = function(input) {
     .replace(/\s+/g, " ").replace(/ ([,.!;:])/g, "$1").trim();
 };
 
+// Flashcards in random order, each with its options shuffled (PRACTICE_DECK lists the answer first).
+window.makeFlashDeck = function() {
+  return shuffled(window.PRACTICE_DECK).map(c => ({ ...c, options: shuffled(c.options) }));
+};
+// "Foot" for "B": the picture name shown after an answer or a matched pair.
+window.signName = (letter) => window.ALPHABET.find(a => a.letter === letter)?.name || "";
+
 // Memory-match board: `pairs` letters with distinct glyphs (C/K, E/I, F/V and
 // O/U/W share a glyph, so two of them on one board would be indistinguishable).
 window.makeMatchBoard = function(pairs) {
-  const shuffle = (arr) => {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    return a;
-  };
   const seen = new Set();
-  const pool = shuffle(window.ALPHABET).filter(a => !seen.has(a.glyph) && seen.add(a.glyph)).slice(0, pairs);
+  const pool = shuffled(window.ALPHABET).filter(a => !seen.has(a.glyph) && seen.add(a.glyph)).slice(0, pairs);
   const tiles = [];
   pool.forEach((a, i) => { tiles.push({ pairId: i, kind: "glyph", value: a.glyph }); tiles.push({ pairId: i, kind: "letter", value: a.letter }); });
-  return shuffle(tiles);
+  return shuffled(tiles);
 };
+
+function shuffled(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
 
 window.getDailyGlyph = function() {
   const now = new Date();

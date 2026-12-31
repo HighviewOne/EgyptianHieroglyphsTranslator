@@ -1,4 +1,4 @@
-import { useDialog, speak, speakSound, speakToken, fitGlyphs, useCompletedLessons, saveCartoucheImage } from "./shared.jsx";
+import { useDialog, speak, speakSound, speakToken, fitGlyphs, useCompletedLessons, saveCartoucheImage, CARTOUCHE_MAX, cartoucheLimitText, asCartoucheName } from "./shared.jsx";
 
 // Translate + Cartouche + Daily Glyph screens
 function DailyGlyphCard() {
@@ -12,7 +12,7 @@ function DailyGlyphCard() {
         <div style={dailyStyles.fact}>{daily.fact}</div>
       </div>
       <div>
-        <div className="glyph glyph-glow daily-glyph" style={dailyStyles.bigGlyph}>{daily.glyph}</div>
+        <div className="glyph glyph-glow daily-glyph" aria-hidden="true" style={dailyStyles.bigGlyph}>{daily.glyph}</div>
       </div>
     </div>
   );
@@ -27,9 +27,10 @@ const dailyStyles = {
   bigGlyph: { color: "var(--gold-bright)" },
 };
 
-function Translator() {
+function Translator({ text, setText }) {
   const [direction, setDirection] = React.useState("toGlyph");
-  const [input, setInput] = React.useState("");
+  const [glyphs, setGlyphs] = React.useState("");
+  const [input, setInput] = direction === "toGlyph" ? [text, setText] : [glyphs, setGlyphs];
   const [hovered, setHovered] = React.useState(null);
   const [copied, setCopied] = React.useState(false);
 
@@ -55,8 +56,8 @@ function Translator() {
           <p style={{color: "var(--text-mute)", fontSize: 13, lineHeight: 1.5, margin: "6px 0 0", maxWidth: 520}}>This spells English sounds with hieroglyph signs, the way foreign names like Cleopatra were written in cartouches. It doesn't translate into the ancient Egyptian language.</p>
         </div>
         <div style={tStyles.directionToggle}>
-          <button onClick={() => { setDirection("toGlyph"); setInput(""); }} className="dir-btn" style={{...tStyles.dirBtn, ...(direction === "toGlyph" ? tStyles.dirBtnActive : {})}}>English <span style={tStyles.arrow}>→</span> <span className="glyph">𓂀</span></button>
-          <button onClick={() => { setDirection("toEnglish"); setInput(""); }} className="dir-btn" style={{...tStyles.dirBtn, ...(direction === "toEnglish" ? tStyles.dirBtnActive : {})}}><span className="glyph">𓂀</span> <span style={tStyles.arrow}>→</span> English</button>
+          <button aria-pressed={direction === "toGlyph"} aria-label="English to hieroglyphs" onClick={() => setDirection("toGlyph")} className="dir-btn" style={{...tStyles.dirBtn, ...(direction === "toGlyph" ? tStyles.dirBtnActive : {})}}>English <span style={tStyles.arrow}>→</span> <span className="glyph">𓂀</span></button>
+          <button aria-pressed={direction === "toEnglish"} aria-label="Hieroglyphs to English" onClick={() => setDirection("toEnglish")} className="dir-btn" style={{...tStyles.dirBtn, ...(direction === "toEnglish" ? tStyles.dirBtnActive : {})}}><span className="glyph">𓂀</span> <span style={tStyles.arrow}>→</span> English</button>
         </div>
       </div>
       <div className="spell-body">
@@ -74,7 +75,7 @@ function Translator() {
             {(shown.length > 0 || englishOut) && (
               <div style={{display: "flex", gap: 8}}>
                 <button className="btn-ghost" style={tStyles.smallBtn} onClick={() => speak(direction === "toGlyph" ? input : englishOut)}><span style={{fontSize: 14}}>🔊</span> SPEAK</button>
-                <button className="btn-ghost" style={tStyles.smallBtn} onClick={handleCopy}>{copied ? "✓ COPIED" : "COPY"}</button>
+                <button className="btn-ghost" style={tStyles.smallBtn} onClick={handleCopy}>{copied ? "✓ COPIED" : direction === "toGlyph" ? "COPY GLYPHS" : "COPY"}</button>
               </div>
             )}
           </div>
@@ -131,15 +132,15 @@ const tStyles = {
   arrow: { color: "var(--gold)", opacity: 0.7 },
   textarea: { fontSize: 18, letterSpacing: "0.04em" },
   inputFoot: { display: "flex", justifyContent: "space-between", marginTop: 8 },
-  clearBtn: { fontSize: 11, color: "var(--text-mute)", letterSpacing: "0.1em", textTransform: "uppercase" },
+  clearBtn: { minHeight: 28, padding: "0 8px", fontSize: 11, color: "var(--text-mute)", letterSpacing: "0.1em", textTransform: "uppercase" },
   outputLabel: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
-  smallBtn: { padding: "6px 12px", fontSize: 10, fontWeight: 600, letterSpacing: "0.12em", borderRadius: 6, background: "transparent", color: "var(--text-dim)", boxShadow: "inset 0 0 0 1px var(--hairline)", display: "flex", alignItems: "center", gap: 4 },
+  smallBtn: { padding: "6px 12px", fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", borderRadius: 6, background: "transparent", color: "var(--text-dim)", boxShadow: "inset 0 0 0 1px var(--hairline)", display: "flex", alignItems: "center", gap: 4 },
   glyphOut: { minHeight: 180, background: "linear-gradient(180deg, #2a1f10, #1a140a)", borderRadius: 12, border: "1px solid var(--hairline)", padding: 24, position: "relative", boxShadow: "inset 0 2px 8px rgba(0,0,0,0.4)" },
   glyphLine: { display: "flex", flexWrap: "wrap", gap: 6, alignItems: "flex-end" },
   glyphCell: { display: "inline-flex", flexDirection: "column", alignItems: "center", padding: "8px 6px", borderRadius: 8, background: "transparent", border: "1px solid transparent", transition: "all 0.15s", animation: "glyphCarveIn 0.45s ease-out backwards", cursor: "pointer" },
   glyphCellHover: { background: "rgba(212, 162, 76, 0.08)", border: "1px solid var(--hairline-strong)" },
   glyphChar: { fontSize: 44, color: "var(--gold-bright)", textShadow: "0 0 12px rgba(232,195,110,0.3)" },
-  glyphSub: { fontSize: 10, color: "var(--text-mute)", marginTop: 4, letterSpacing: "0.1em" },
+  glyphSub: { fontSize: 11, color: "var(--text-mute)", marginTop: 4, letterSpacing: "0.1em" },
   punct: { fontSize: 28, color: "var(--text-dim)", padding: "0 4px" },
   placeholder: { color: "var(--text-faint)", fontStyle: "italic", padding: "40px 0", textAlign: "center" },
   glyphHint: { marginTop: 16, paddingTop: 12, borderTop: "1px solid var(--hairline)", display: "flex", alignItems: "center", gap: 10, fontSize: 13 },
@@ -149,12 +150,15 @@ const tStyles = {
   chip: { padding: "6px 12px", fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", color: "var(--text-dim)", background: "rgba(212, 162, 76, 0.05)", border: "1px solid var(--hairline)", borderRadius: 999, cursor: "pointer", transition: "all 0.15s" },
 };
 
-function Cartouche() {
-  const [name, setName] = React.useState("");
+function Cartouche({ text, setText }) {
+  const name = asCartoucheName(text);
+  const [saved, setSaved] = React.useState(false);
   const [orientation, setOrientation] = React.useState("vertical");
   const tokens = window.translateToGlyphs(name).filter(t => t.type !== "space" && t.type !== "punct");
 
-  const handleSaveImage = () => saveCartoucheImage(document.querySelector("#cartouche-svg"), name);
+  const handleSaveImage = async () => {
+    if (await saveCartoucheImage(document.querySelector("#cartouche-svg"), name)) { setSaved(true); setTimeout(() => setSaved(false), 2000); }
+  };
 
   return (
     <div className="surface-stone fade-up panel">
@@ -166,21 +170,22 @@ function Cartouche() {
       <div className="cart-body">
         <div className="cart-controls">
           <label htmlFor="cartouche-name" className="small-caps" style={{display: "block", marginBottom: 8}}>Enter a name</label>
-          <input id="cartouche-name" className="input" placeholder="e.g. ALEX" value={name} onChange={(e) => setName(e.target.value.toUpperCase().slice(0, 14))} style={{fontSize: 22, letterSpacing: "0.1em", textAlign: "center", fontFamily: "var(--font-display)"}}/>
+          <input id="cartouche-name" className="input" placeholder="e.g. ALEX" value={name} onChange={(e) => setText(e.target.value.toUpperCase().slice(0, CARTOUCHE_MAX))} style={{fontSize: 22, letterSpacing: "0.1em", textAlign: "center", fontFamily: "var(--font-display)"}}/>
+          <div className="muted" style={{fontSize: 12, marginTop: 8}}>{cartoucheLimitText(name)}</div>
           <div style={{marginTop: 22}}>
-            <label className="small-caps" style={{display: "block", marginBottom: 8}}>Orientation</label>
-            <div style={cStyles.toggle}>
-              <button onClick={() => setOrientation("vertical")} style={{...cStyles.tBtn, ...(orientation === "vertical" ? cStyles.tBtnA : {})}}>▌ Vertical</button>
-              <button onClick={() => setOrientation("horizontal")} style={{...cStyles.tBtn, ...(orientation === "horizontal" ? cStyles.tBtnA : {})}}>▬ Horizontal</button>
+            <div id="orientation-label" className="small-caps" style={{marginBottom: 8}}>Orientation</div>
+            <div role="group" aria-labelledby="orientation-label" style={cStyles.toggle}>
+              <button aria-pressed={orientation === "vertical"} onClick={() => setOrientation("vertical")} style={{...cStyles.tBtn, ...(orientation === "vertical" ? cStyles.tBtnA : {})}}>▌ Vertical</button>
+              <button aria-pressed={orientation === "horizontal"} onClick={() => setOrientation("horizontal")} style={{...cStyles.tBtn, ...(orientation === "horizontal" ? cStyles.tBtnA : {})}}>▬ Horizontal</button>
             </div>
           </div>
-          {name && (
+          {tokens.length > 0 && (
             <div style={cStyles.actions}>
-              <button className="btn btn-primary" onClick={handleSaveImage}>⬇ Save as image</button>
+              <button className="btn btn-primary" onClick={handleSaveImage}><span aria-live="polite">{saved ? "✓ Image saved" : "⬇ Save as image"}</span></button>
               <button className="btn btn-ghost" onClick={() => window.print()}>Print</button>
             </div>
           )}
-          {name && (
+          {tokens.length > 0 && (
             <div className="cart-breakdown">
               <div className="small-caps" style={{marginBottom: 10}}>Letter by letter</div>
               {tokens.map((t, i) => (
@@ -358,7 +363,7 @@ function Lessons() {
             <button key={lesson.id} onClick={() => setOpenId(lesson.id)}
               style={{...lStyles.card, ...(isDone ? lStyles.cardDone : {}), animation: `fadeUp 0.4s ease-out ${i * 0.05}s backwards`}}>
               <div style={lStyles.cardNum}>{String(lesson.id).padStart(2, "0")}</div>
-              <div className="glyph" style={lStyles.cardIcon}>{lesson.icon}</div>
+              <div className="glyph" aria-hidden="true" style={lStyles.cardIcon}>{lesson.icon}</div>
               <div style={lStyles.cardBody}>
                 <div style={lStyles.cardTitle}>{lesson.title}</div>
                 <div style={lStyles.cardSummary}>{lesson.summary}</div>
@@ -378,19 +383,19 @@ function Lessons() {
               </div>
               <button onClick={() => setOpenId(null)} style={lStyles.closeBtn} aria-label="Close lesson">✕</button>
             </div>
-            <div style={lStyles.modalBody}>
+            <div key={open.id} style={lStyles.modalBody}>
               {open.content.map((block, idx) => {
                 if (block.type === "p") return <p key={idx} style={lStyles.lessonP}>{block.text}</p>;
                 if (block.type === "tip") return <div key={idx} style={lStyles.tip}><span style={{color: "var(--gold-bright)", fontWeight: 600, marginRight: 8}}>TIP:</span>{block.text}</div>;
                 if (block.type === "showcase") return (
                   <div key={idx} style={lStyles.showcase}>
-                    <div style={lStyles.showcaseGlyphs}>{block.glyphs.map((g, gi) => <span key={gi} className="glyph" style={lStyles.showcaseGlyph}>{g}</span>)}</div>
+                    <div aria-hidden="true" style={lStyles.showcaseGlyphs}>{block.glyphs.map((g, gi) => <span key={gi} className="glyph" style={lStyles.showcaseGlyph}>{g}</span>)}</div>
                     <div style={lStyles.showcaseCaption}>{block.caption}</div>
                   </div>
                 );
                 if (block.type === "glyphCard") return (
                   <div key={idx} style={lStyles.glyphCard}>
-                    <span className="glyph" style={lStyles.glyphCardGlyph}>{block.glyph}</span>
+                    <span className="glyph" aria-hidden="true" style={lStyles.glyphCardGlyph}>{block.glyph}</span>
                     <div><div style={lStyles.glyphCardTitle}>{block.title}</div><div style={lStyles.glyphCardText}>{block.text}</div></div>
                   </div>
                 );
@@ -467,7 +472,7 @@ function Pharaohs() {
             <div style={pStyles.cardBody}>
               <div style={pStyles.cardTitle}>{p.name}</div>
               <div style={pStyles.cardDates}>{p.dates}</div>
-              <div style={{...pStyles.cardTag, color: p.color}}>{p.title}</div>
+              <div style={pStyles.cardTag}>{p.title}</div>
             </div>
           </button>
         ))}
@@ -476,11 +481,11 @@ function Pharaohs() {
         <div style={pStyles.modalBg} onClick={() => setSelected(null)}>
           <div className="surface-stone" style={pStyles.modal} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={selected.name} tabIndex={-1} data-dialog>
             <div style={{...pStyles.modalHero, background: `linear-gradient(135deg, ${selected.color}30, transparent 70%)`}}>
-              <span className="glyph glyph-glow" aria-hidden="true" style={{...pStyles.modalGlyph, color: selected.color, fontSize: fitGlyphs(selected.glyph, 80, 560)}}>{selected.glyph}</span>
+              <span className="glyph glyph-glow" aria-hidden="true" style={{...pStyles.modalGlyph, color: "var(--papyrus)", fontSize: fitGlyphs(selected.glyph, 80, 560)}}>{selected.glyph}</span>
               <button onClick={() => setSelected(null)} style={pStyles.closeBtn} aria-label="Close">✕</button>
             </div>
             <div style={pStyles.modalContent}>
-              <div className="h-eyebrow" style={{color: selected.color}}>{selected.dynasty} · {selected.dates}</div>
+              <div className="h-eyebrow">{selected.dynasty} · {selected.dates}</div>
               <h2 style={pStyles.modalName}>{selected.name}</h2>
               <div style={pStyles.modalTitle2}>"{selected.title}"</div>
               <p style={pStyles.modalFact}>{selected.fact}</p>
@@ -500,7 +505,7 @@ const pStyles = {
   cardBody: { padding: "16px 18px" },
   cardTitle: { fontFamily: "var(--font-display)", fontSize: 20, color: "var(--papyrus)", letterSpacing: "0.02em" },
   cardDates: { fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--text-mute)", marginTop: 4, letterSpacing: "0.06em" },
-  cardTag: { fontSize: 12, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", marginTop: 10 },
+  cardTag: { color: "var(--gold-bright)", fontSize: 12, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", marginTop: 10 },
   modalBg: { position: "fixed", inset: 0, background: "rgba(8, 5, 2, 0.75)", backdropFilter: "blur(8px)", display: "grid", placeItems: "center", zIndex: 100, padding: 20, overflowY: "auto" },
   modal: { maxWidth: 640, width: "100%", overflow: "hidden" },
   modalHero: { height: 220, display: "grid", placeItems: "center", position: "relative", borderBottom: "1px solid var(--hairline)" },
@@ -514,12 +519,6 @@ const pStyles = {
 
 Object.assign(window, { Alphabet, Lessons, Pharaohs });
 // Practice screens: Flashcards · Match Game
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
-
 function Practice() {
   const [mode, setMode] = React.useState("flash");
   return (
@@ -530,12 +529,12 @@ function Practice() {
         <p className="page-subtitle">Two ways to memorize: rapid-fire flashcards, or a memory-style matching game. Earn a streak.</p>
       </div>
       <div style={prStyles.tabs}>
-        <button onClick={() => setMode("flash")} style={{...prStyles.tab, ...(mode === "flash" ? prStyles.tabActive : {})}}>
-          <span className="glyph" style={prStyles.tabGlyph}>𓂀</span>
+        <button aria-pressed={mode === "flash"} onClick={() => setMode("flash")} style={{...prStyles.tab, ...(mode === "flash" ? prStyles.tabActive : {})}}>
+          <span className="glyph" aria-hidden="true" style={prStyles.tabGlyph}>𓂀</span>
           <div><div style={prStyles.tabTitle}>Flashcards</div><div style={prStyles.tabSub}>See the glyph, pick the letter</div></div>
         </button>
-        <button onClick={() => setMode("match")} style={{...prStyles.tab, ...(mode === "match" ? prStyles.tabActive : {})}}>
-          <span className="glyph" style={prStyles.tabGlyph}>𓊪</span>
+        <button aria-pressed={mode === "match"} onClick={() => setMode("match")} style={{...prStyles.tab, ...(mode === "match" ? prStyles.tabActive : {})}}>
+          <span className="glyph" aria-hidden="true" style={prStyles.tabGlyph}>𓃀</span>
           <div><div style={prStyles.tabTitle}>Memory match</div><div style={prStyles.tabSub}>Pair glyphs with their letters</div></div>
         </button>
       </div>
@@ -554,32 +553,31 @@ const prStyles = {
 };
 
 function Flashcards() {
-  const [deck] = React.useState(() => shuffle(window.PRACTICE_DECK));
+  const [deck, setDeck] = React.useState(() => window.makeFlashDeck());
   const [idx, setIdx] = React.useState(0);
   const [picked, setPicked] = React.useState(null);
   const [streak, setStreak] = React.useState(0);
   const [score, setScore] = React.useState({ right: 0, wrong: 0 });
-  const [revealing, setRevealing] = React.useState(false);
   const card = deck[idx];
   const isDone = idx >= deck.length;
 
+  const next = () => { setPicked(null); setIdx(i => i + 1); };
   const handlePick = (option) => {
     if (picked) return;
     setPicked(option);
-    setRevealing(true);
     const correct = option === card.answer;
     setScore(s => ({ right: s.right + (correct ? 1 : 0), wrong: s.wrong + (correct ? 0 : 1) }));
     setStreak(s => correct ? s + 1 : 0);
-    setTimeout(() => { setPicked(null); setRevealing(false); setIdx(i => i + 1); }, 1200);
+    if (correct) setTimeout(next, 1200); // after a miss, wait for Next so there's time to learn the sign
   };
 
-  const restart = () => { setIdx(0); setScore({right:0, wrong:0}); setStreak(0); setPicked(null); };
+  const restart = () => { setDeck(window.makeFlashDeck()); setIdx(0); setScore({right:0, wrong:0}); setStreak(0); setPicked(null); };
 
   if (isDone) {
     const pct = Math.round((score.right / deck.length) * 100);
     return (
       <div className="surface-stone" style={fStyles.doneCard}>
-        <div className="glyph" style={{fontSize: 80, color: "var(--gold-bright)", marginBottom: 16}}>𓋹</div>
+        <div className="glyph" aria-hidden="true" style={{fontSize: 80, color: "var(--gold-bright)", marginBottom: 16}}>𓋹</div>
         <div className="h-eyebrow">Round complete</div>
         <div style={fStyles.doneScore}>{score.right} <span style={{color: "var(--text-mute)"}}>/ {deck.length}</span></div>
         <div style={fStyles.donePct}>{pct}% correct</div>
@@ -595,22 +593,26 @@ function Flashcards() {
         <div style={fStyles.scoreItem}><span style={fStyles.scoreLabel}>Card</span><span style={fStyles.scoreVal}>{idx + 1} <span style={{color: "var(--text-mute)"}}>/ {deck.length}</span></span></div>
         <div style={fStyles.scoreItem}><span style={fStyles.scoreLabel}>Streak</span><span style={{...fStyles.scoreVal, color: streak >= 3 ? "var(--gold-bright)" : "var(--papyrus)"}}>{streak >= 3 && "🔥 "}{streak}</span></div>
         <div style={fStyles.scoreItem}><span style={fStyles.scoreLabel}>Right</span><span style={{...fStyles.scoreVal, color: "var(--gold-bright)"}}>{score.right}</span></div>
-        <div style={fStyles.scoreItem}><span style={fStyles.scoreLabel}>Wrong</span><span style={{...fStyles.scoreVal, color: "var(--terracotta-bright)"}}>{score.wrong}</span></div>
+        <div style={fStyles.scoreItem}><span style={fStyles.scoreLabel}>Wrong</span><span style={{...fStyles.scoreVal, color: "var(--terracotta-text)"}}>{score.wrong}</span></div>
       </div>
       <div style={fStyles.cardArea}>
         <div style={fStyles.prompt}>What letter is this glyph?</div>
-        <div key={idx} style={fStyles.glyphBox}><span className="glyph" style={fStyles.bigGlyph}>{card.glyph}</span></div>
+        <div key={idx} style={fStyles.glyphBox}><span className="glyph" role="img" aria-label={`Sign: ${window.signName(card.answer)}`} style={fStyles.bigGlyph}>{card.glyph}</span></div>
         <div style={fStyles.options}>
           {card.options.map(opt => {
             const isCorrect = opt === card.answer;
             const isPicked = opt === picked;
             return (
               <button key={opt} onClick={() => handlePick(opt)} disabled={!!picked}
-                style={{...fStyles.option, ...(revealing && isCorrect ? fStyles.optionRight : {}), ...(revealing && isPicked && !isCorrect ? fStyles.optionWrong : {})}}>
+                style={{...fStyles.option, ...(picked && isCorrect ? fStyles.optionRight : {}), ...(picked && isPicked && !isCorrect ? fStyles.optionWrong : {})}}>
                 {opt}
               </button>
             );
           })}
+        </div>
+        <div style={{ minHeight: 84, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, textAlign: "center" }}>
+          <div role="status" style={{ fontSize: 15, color: "var(--papyrus)" }}>{picked && `${picked === card.answer ? "Yes!" : "Not quite."} ${window.signName(card.answer)} is ${card.answer}.`}</div>
+          {picked && picked !== card.answer && <button className="btn btn-primary" autoFocus onClick={next}>Next</button>}
         </div>
       </div>
     </div>
@@ -621,7 +623,7 @@ const fStyles = {
   wrap: { padding: "28px 32px" },
   scoreBar: { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, paddingBottom: 24, marginBottom: 28, borderBottom: "1px solid var(--hairline)" },
   scoreItem: { display: "flex", flexDirection: "column", gap: 4 },
-  scoreLabel: { fontSize: 10, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--text-mute)", fontFamily: "var(--font-display)" },
+  scoreLabel: { fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--text-mute)", fontFamily: "var(--font-display)" },
   scoreVal: { fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 600, color: "var(--papyrus)" },
   cardArea: { display: "flex", flexDirection: "column", alignItems: "center", gap: 28, paddingTop: 12 },
   prompt: { fontSize: 14, color: "var(--text-mute)", letterSpacing: "0.1em", textTransform: "uppercase", fontFamily: "var(--font-display)" },
@@ -630,7 +632,7 @@ const fStyles = {
   options: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(80px, 1fr))", gap: 12, width: "100%", maxWidth: 480 },
   option: { padding: "18px 20px", fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 600, letterSpacing: "0.1em", color: "var(--papyrus)", background: "linear-gradient(180deg, var(--surface-2), var(--surface))", border: "1px solid var(--hairline)", borderRadius: 10, cursor: "pointer", transition: "all 0.15s" },
   optionRight: { background: "linear-gradient(180deg, rgba(212,162,76,0.3), rgba(212,162,76,0.1))", border: "1px solid var(--gold)", color: "var(--gold-bright)", boxShadow: "0 0 0 3px rgba(212,162,76,0.2), 0 8px 24px rgba(212,162,76,0.3)" },
-  optionWrong: { background: "linear-gradient(180deg, rgba(184,85,46,0.3), rgba(184,85,46,0.1))", border: "1px solid var(--terracotta)", color: "var(--terracotta-bright)" },
+  optionWrong: { background: "linear-gradient(180deg, rgba(184,85,46,0.3), rgba(184,85,46,0.1))", border: "1px solid var(--terracotta)", color: "var(--terracotta-text)" },
   doneCard: { padding: "48px 40px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center" },
   doneScore: { fontFamily: "var(--font-display)", fontSize: 72, fontWeight: 700, color: "var(--papyrus)", marginTop: 16 },
   donePct: { color: "var(--gold-bright)", fontSize: 18, letterSpacing: "0.1em", marginTop: 4 },
@@ -644,6 +646,7 @@ function MatchGame() {
   const [flipped, setFlipped] = React.useState([]);
   const [matched, setMatched] = React.useState(new Set());
   const [moves, setMoves] = React.useState(0);
+  const [message, setMessage] = React.useState("");
   const [startTime, setStartTime] = React.useState(Date.now());
   const [now, setNow] = React.useState(Date.now());
   const flipTimer = React.useRef(null); // the pending "match" or "turn back" of the last pair
@@ -662,19 +665,21 @@ function MatchGame() {
     if (next.length === 2) {
       setMoves(m => m + 1);
       const [a, b] = next;
+      const letter = [tiles[a], tiles[b]].find(t => t.kind === "letter")?.value;
       if (tiles[a].pairId === tiles[b].pairId) {
+        setMessage(`A pair! ${window.signName(letter)} is ${letter}.`);
         flipTimer.current = setTimeout(() => { setMatched(prev => new Set([...prev, a, b])); setFlipped([]); }, 500);
-      } else { flipTimer.current = setTimeout(() => setFlipped([]), 900); }
+      } else { setMessage("Not a pair."); flipTimer.current = setTimeout(() => setFlipped([]), 900); }
     }
   };
 
-  const restart = () => { clearTimeout(flipTimer.current); setTiles(makeBoard()); setFlipped([]); setMatched(new Set()); setMoves(0); setStartTime(Date.now()); setNow(Date.now()); };
+  const restart = () => { clearTimeout(flipTimer.current); setTiles(makeBoard()); setFlipped([]); setMatched(new Set()); setMoves(0); setMessage(""); setStartTime(Date.now()); setNow(Date.now()); };
   const seconds = Math.floor((now - startTime) / 1000);
 
   if (allMatched) {
     return (
       <div className="surface-stone" style={fStyles.doneCard}>
-        <div className="glyph" style={{fontSize: 80, color: "var(--gold-bright)", marginBottom: 16}}>𓂀</div>
+        <div className="glyph" aria-hidden="true" style={{fontSize: 80, color: "var(--gold-bright)", marginBottom: 16}}>𓂀</div>
         <div className="h-eyebrow">Tomb sealed</div>
         <div style={fStyles.doneScore}>{moves} <span style={{fontSize: 32, color: "var(--text-mute)"}}>moves</span></div>
         <div style={fStyles.donePct}>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2, "0")}</div>
@@ -692,6 +697,7 @@ function MatchGame() {
         <div style={fStyles.scoreItem}><span style={fStyles.scoreLabel}>Time</span><span style={fStyles.scoreVal}>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2, "0")}</span></div>
         <button className="btn btn-ghost" onClick={restart} style={{marginLeft: "auto"}}>Restart</button>
       </div>
+      <div role="status" style={{ minHeight: 24, marginBottom: 14, textAlign: "center", fontSize: 15, color: "var(--papyrus)" }}>{message}</div>
       <div style={mgStyles.board}>
         {tiles.map((t, i) => {
           const isOpen = flipped.includes(i) || matched.has(i);
@@ -740,6 +746,8 @@ const NAV = [
 function App() {
   const [route, setRoute] = useState(() => { const h = window.location.hash.replace("#", ""); return NAV.some(n => n.id === h) ? h : "translate"; });
 
+  const [text, setText] = useState(""); // what was typed, shared by Spell and Cartouche
+
   useEffect(() => { window.location.hash = route; }, [route]);
 
   useEffect(() => {
@@ -754,14 +762,14 @@ function App() {
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <div className="logo" onClick={() => setRoute("translate")}>
+          <button type="button" className="logo" aria-label="MEDU, go to Spell" onClick={() => setRoute("translate")}>
             <div className="logo-mark">𓂀</div>
             <div><div className="logo-text">MEDU</div><div className="logo-tag">Words of the gods</div></div>
-          </div>
+          </button>
           <nav className="nav">
             {NAV.map(n => (
-              <button key={n.id} className={`nav-item ${route === n.id ? "active" : ""}`} onClick={() => setRoute(n.id)}>
-                <span className="glyph nav-glyph">{n.glyph}</span>
+              <button key={n.id} aria-current={route === n.id ? "page" : undefined} className={`nav-item ${route === n.id ? "active" : ""}`} onClick={() => setRoute(n.id)}>
+                <span className="glyph nav-glyph" aria-hidden="true">{n.glyph}</span>
                 <span>{n.label}</span>
               </button>
             ))}
@@ -772,9 +780,9 @@ function App() {
       <a className="phone-link" href="Medu%20Mobile.html">On a phone? Open the touch version <span aria-hidden="true">→</span></a>
 
       <main className="page">
-        {route === "translate" && (<><window.DailyGlyphCard/><window.Translator/></>)}
+        {route === "translate" && (<><window.DailyGlyphCard/><window.Translator text={text} setText={setText}/></>)}
         {route === "alphabet"  && <window.Alphabet/>}
-        {route === "cartouche" && <window.Cartouche/>}
+        {route === "cartouche" && <window.Cartouche text={text} setText={setText}/>}
         {route === "lessons"   && <window.Lessons/>}
         {route === "pharaohs"  && <window.Pharaohs/>}
         {route === "practice"  && <window.Practice/>}
@@ -790,7 +798,7 @@ function App() {
             <div className="h-eyebrow" style={{marginBottom: 12}}>Did you know?</div>
             <div style={{color: "var(--text-dim)", fontSize: 13, lineHeight: 1.55}}>Hieroglyphs were used for over <span style={{color: "var(--gold-bright)"}}>3,000 years</span> — longer than the modern alphabet has existed. The last one was carved in <span style={{color: "var(--gold-bright)"}}>394 CE</span>.</div>
           </div>
-          <div style={footerStyles.footerGlyphs}>
+          <div aria-hidden="true" style={footerStyles.footerGlyphs}>
             <span className="glyph">𓋹</span><span className="glyph">𓊽</span><span className="glyph">𓌀</span><span className="glyph">𓂀</span><span className="glyph">𓇳</span>
           </div>
         </div>

@@ -166,3 +166,35 @@ test("numbers become Egyptian numerals and decode back", () => {
   assert.equal(tok.char, "100");
   for (const n of window.NUMERALS) assert.ok(isHieroglyph(n.glyph), n.name);
 });
+
+test("flashcards shuffle their options and keep the right answer", () => {
+  const spots = new Set();
+  for (let round = 0; round < 40; round++) {
+    const deck = window.makeFlashDeck();
+    assert.equal(deck.length, PRACTICE_DECK.length);
+    for (const card of deck) {
+      const original = PRACTICE_DECK.find(c => c.glyph === card.glyph);
+      assert.equal([...card.options].sort().join(), [...original.options].sort().join());
+      assert.equal(card.answer, original.answer);
+      spots.add(card.options.indexOf(card.answer));
+    }
+  }
+  assert.equal(spots.size, 4, "the answer should turn up in every position");
+});
+
+test("CH follows the word's ending, and digits don't make it hard", () => {
+  const ch = (w) => window.translateToGlyphs(w).find(t => t.char === "ch");
+  for (const w of ["aches", "aching", "archived", "Nicholas", "Michaela", "Rachael", "Zach", "Christmas", "technology", "school"])
+    assert.equal(ch(w).letter, "K", w);
+  for (const w of ["arching", "beach2", "enrichment", "Richmond", "richly", "watchman", "Richard", "Charles", "matches"])
+    assert.equal(ch(w).type, "digraph", w);
+});
+
+test("letters like Ł and Ø get signs; emoji and other scripts stay whole", () => {
+  assert.equal(toGlyphs("Łukasz"), toGlyphs("Lukasz"));
+  assert.equal(toGlyphs("Søren"), toGlyphs("Soren"));
+  assert.equal(toGlyphs("José"), toGlyphs("Jose"));
+  for (const s of ["😀", "👍🏽", "🇪🇬"]) assert.equal(window.translateToGlyphs(s).map(t => t.char).join("|"), s);
+  assert.equal(toGlyphs("민지"), "민지");
+  assert.equal(toGlyphs("Νίκος"), "ΝΊΚΟΣ");
+});

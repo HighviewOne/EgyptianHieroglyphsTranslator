@@ -1,4 +1,4 @@
-import { useDialog, speak, speakSound, speakToken, fitGlyphs, useCompletedLessons, saveCartoucheImage } from "./shared.jsx";
+import { useDialog, speak, speakSound, speakToken, fitGlyphs, useCompletedLessons, saveCartoucheImage, CARTOUCHE_MAX, cartoucheLimitText, asCartoucheName } from "./shared.jsx";
 
 // iOS Frame
 function IOSStatusBar({ dark = false, time = '9:41' }) {
@@ -60,14 +60,14 @@ const M_HAIRLINE = "rgba(212, 162, 76, 0.15)";
 function ScreenHeader({ eyebrow, title, subtitle }) {
   return (
     <div style={{ padding: "8px 20px 20px" }}>
-      {eyebrow && <div style={{ fontFamily: "var(--font-display)", fontSize: 10, letterSpacing: "0.28em", textTransform: "uppercase", color: "var(--gold)", marginBottom: 6 }}>{eyebrow}</div>}
+      {eyebrow && <div style={{ fontFamily: "var(--font-display)", fontSize: 11, letterSpacing: "0.28em", textTransform: "uppercase", color: "var(--gold)", marginBottom: 6 }}>{eyebrow}</div>}
       <h1 style={{ fontFamily: "var(--font-display)", fontSize: 30, fontWeight: 700, color: "var(--papyrus)", letterSpacing: "0.03em", lineHeight: 1.05 }}>{title}</h1>
       {subtitle && <p style={{ color: "var(--text-mute)", fontSize: 14, lineHeight: 1.45, marginTop: 8 }}>{subtitle}</p>}
     </div>
   );
 }
 
-function BottomSheet({ open, onClose, children, height = "70%", label = "Details" }) {
+function BottomSheet({ open, onClose, children, height = "70%", label = "Details", contentKey }) {
   useDialog(open, onClose);
   if (!open) return null;
   // Portal into the non-scrolling screen so the sheet stays in view however far the page is scrolled.
@@ -75,40 +75,29 @@ function BottomSheet({ open, onClose, children, height = "70%", label = "Details
   return ReactDOM.createPortal(
     <div style={{ position: "absolute", inset: 0, zIndex: 200, display: "flex", flexDirection: "column", justifyContent: "flex-end", background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", animation: "fadeIn 0.25s ease-out" }} onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} data-dialog onClick={e => e.stopPropagation()} style={{ outline: "none",  height, background: "linear-gradient(180deg, #1f1709, #15100A)", borderTopLeftRadius: 28, borderTopRightRadius: 28, border: "1px solid var(--hairline)", borderBottom: "none", padding: "10px 0 24px", overflow: "hidden", display: "flex", flexDirection: "column", animation: "slideUp 0.3s cubic-bezier(0.32, 0.72, 0, 1)", boxShadow: "0 -20px 60px rgba(0,0,0,0.5)" }}>
-        <button onClick={onClose} aria-label="Close" style={{ alignSelf: "center", padding: "6px 20px", margin: "0 auto 4px" }}><div style={{ width: 36, height: 5, borderRadius: 100, background: "rgba(212,162,76,0.3)" }}/></button>
-        <div style={{ flex: 1, overflowY: "auto", padding: "8px 24px 0" }} className="mobile-scroll">{children}</div>
+        <button onClick={onClose} aria-label="Close" style={{ alignSelf: "center", padding: "18px 40px", margin: "-8px auto -6px" }}><div style={{ width: 36, height: 5, borderRadius: 100, background: "rgba(212,162,76,0.3)" }}/></button>
+        <div key={contentKey} style={{ flex: 1, overflowY: "auto", padding: "8px 24px 0" }} className="mobile-scroll">{children}</div>
       </div>
     </div>,
     host
   );
 }
 
-function MobileTranslate() {
+function MobileTranslate({ text, setText }) {
   const [mode, setMode] = React.useState("toGlyph");
-  const [input, setInput] = React.useState("");
+  const [glyphs, setGlyphs] = React.useState("");
+  const [input, setInput] = mode === "toEnglish" ? [glyphs, setGlyphs] : [text, setText];
   const [tappedGlyph, setTappedGlyph] = React.useState(null);
   const daily = React.useMemo(() => window.getDailyGlyph(), []);
   const tokens = mode === "toGlyph" ? window.translateToGlyphs(input) : [];
   const [copied, setCopied] = React.useState(false);
   const copy = async () => {
-    try { await navigator.clipboard.writeText(tokens.map(t => t.glyph).join("")); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {}
+    try { await navigator.clipboard.writeText(mode === "toGlyph" ? tokens.map(t => t.glyph).join("") : englishOut); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {}
   };
   const englishOut = mode === "toEnglish" ? window.translateFromGlyphs(input) : "";
 
   return (
     <div style={{ padding: "8px 0 90px" }}>
-      {/* Daily glyph hero */}
-      <div style={{ padding: "0 16px 16px" }}>
-        <div style={{ padding: "18px 18px 16px", background: "linear-gradient(180deg, rgba(212,162,76,0.10), rgba(212,162,76,0.02))", border: "1px solid var(--hairline)", borderRadius: 20, display: "grid", gridTemplateColumns: "1fr auto", gap: 12, alignItems: "center", overflow: "hidden" }}>
-          <div>
-            <div style={{ fontSize: 9, letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--gold)", fontFamily: "var(--font-display)", marginBottom: 4 }}>Glyph of the day</div>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700, color: "var(--papyrus)", letterSpacing: "0.04em" }}>{daily.name}</div>
-            <div style={{ color: "var(--gold-bright)", fontStyle: "italic", fontSize: 13, marginTop: 2 }}>"{daily.meaning}"</div>
-          </div>
-          <span className="glyph" style={{ fontSize: 64, color: "var(--gold-bright)", animation: "glow 4s ease-in-out infinite" }}>{daily.glyph}</span>
-        </div>
-      </div>
-
       <ScreenHeader title="Spell" eyebrow="MEDU NETJER"/>
       <p style={{ padding: "0 16px", margin: "-6px 0 14px", fontSize: 12, lineHeight: 1.5, color: "var(--text-mute)" }}>This spells English sounds with hieroglyph signs, the way foreign names like Cleopatra were written in cartouches. It doesn't translate into the ancient Egyptian language.</p>
 
@@ -116,12 +105,12 @@ function MobileTranslate() {
       <div style={{ padding: "0 16px 16px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", padding: 3, gap: 0, background: M_SURFACE, border: "1px solid var(--hairline)", borderRadius: 12 }}>
           {[
-            { id: "toGlyph",   label: <><span>EN</span><span style={{opacity:0.5}}>→</span><span className="glyph" style={{fontSize:14}}>𓂀</span></> },
-            { id: "toEnglish", label: <><span className="glyph" style={{fontSize:14}}>𓂀</span><span style={{opacity:0.5}}>→</span><span>EN</span></> },
+            { id: "toGlyph", name: "English to hieroglyphs", label: <><span>EN</span><span style={{opacity:0.5}}>→</span><span className="glyph" style={{fontSize:14}}>𓂀</span></> },
+            { id: "toEnglish", name: "Hieroglyphs to English", label: <><span className="glyph" style={{fontSize:14}}>𓂀</span><span style={{opacity:0.5}}>→</span><span>EN</span></> },
             { id: "cartouche", label: "Cartouche" },
           ].map(o => (
-            <button key={o.id} onClick={() => { setMode(o.id); setInput(""); }}
-              style={{ padding: "9px 8px", fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", color: mode === o.id ? "var(--papyrus)" : "var(--text-mute)", background: mode === o.id ? "rgba(212,162,76,0.18)" : "transparent", borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center", gap: 4, boxShadow: mode === o.id ? "inset 0 0 0 1px var(--hairline-strong)" : "none", transition: "all 0.15s", textTransform: "uppercase" }}>
+            <button key={o.id} aria-pressed={mode === o.id} aria-label={o.name} onClick={() => setMode(o.id)}
+              style={{ padding: "14px 8px", fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", color: mode === o.id ? "var(--papyrus)" : "var(--text-mute)", background: mode === o.id ? "rgba(212,162,76,0.18)" : "transparent", borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center", gap: 4, boxShadow: mode === o.id ? "inset 0 0 0 1px var(--hairline-strong)" : "none", transition: "all 0.15s", textTransform: "uppercase" }}>
               {o.label}
             </button>
           ))}
@@ -133,13 +122,17 @@ function MobileTranslate() {
         : (
           <div style={{ padding: "0 16px" }}>
             <div style={{ background: M_SURFACE, border: "1px solid var(--hairline)", borderRadius: 16, padding: "12px 14px", marginBottom: 12 }}>
-              <div style={{ fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", marginBottom: 4 }}>{mode === "toGlyph" ? "English" : "Hieroglyphs"}</div>
-              <textarea aria-label={mode === "toGlyph" ? "Type in English" : "Paste hieroglyphs"} value={input} onChange={e => setInput(e.target.value)} placeholder={mode === "toGlyph" ? "Type your message..." : "Paste glyphs..."} rows={2}
+              <div style={{ fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", marginBottom: 4 }}>{mode === "toGlyph" ? "English" : "Hieroglyphs"}</div>
+              <textarea aria-label={mode === "toGlyph" ? "Type in English" : "Paste hieroglyphs"} value={input} onChange={e => setInput(e.target.value)} placeholder={mode === "toGlyph" ? "Type your message..." : "Paste glyphs..."} rows={2} maxLength={mode === "toGlyph" ? 80 : 200}
                 style={{ width: "100%", background: "transparent", border: "none", outline: "none", fontSize: 17, color: "var(--papyrus)", resize: "none", letterSpacing: mode === "toGlyph" ? "0.02em" : "normal" }}/>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 28, fontSize: 12, color: "var(--text-mute)" }}>
+                <span>{mode === "toGlyph" ? `${input.length}/80 characters` : ""}</span>
+                {input && <button onClick={() => setInput("")} style={{ minHeight: 28, padding: "0 10px", fontSize: 12 }}>Clear</button>}
+              </div>
             </div>
 
             <div style={{ background: "linear-gradient(180deg, #2a1f10, #15100A)", border: "1px solid var(--hairline-strong)", borderRadius: 16, minHeight: 140, padding: 16, boxShadow: "inset 0 2px 12px rgba(0,0,0,0.4)" }}>
-              <div style={{ fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--gold)", marginBottom: 10, fontFamily: "var(--font-display)" }}>{mode === "toGlyph" ? "In hieroglyphs" : "Reads as"}</div>
+              <div style={{ fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--gold)", marginBottom: 10, fontFamily: "var(--font-display)" }}>{mode === "toGlyph" ? "In hieroglyphs" : "Reads as"}</div>
               {mode === "toGlyph" ? (
                 tokens.length === 0
                   ? <div style={{ color: "var(--text-faint)", fontStyle: "italic", fontSize: 14, textAlign: "center", padding: "30px 0" }}>Your message will appear here.</div>
@@ -150,7 +143,7 @@ function MobileTranslate() {
                         return (
                           <button key={i} onClick={() => setTappedGlyph(t)} aria-label={`${t.char.toUpperCase()}: ${t.name}`} style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", padding: "4px 4px", borderRadius: 6 }}>
                             <span className="glyph" style={{ fontSize: 36, color: "var(--gold-bright)" }}>{t.glyph}</span>
-                            <span style={{ fontSize: 8, color: "var(--text-mute)", letterSpacing: "0.08em", marginTop: 2 }}>{t.char.toUpperCase()}</span>
+                            <span style={{ fontSize: 11, color: "var(--text-mute)", letterSpacing: "0.08em", marginTop: 2 }}>{t.char.toUpperCase()}</span>
                           </button>
                         );
                       })}
@@ -164,22 +157,35 @@ function MobileTranslate() {
 
             {mode === "toGlyph" && !input && (
               <div style={{ marginTop: 14, display: "flex", flexWrap: "wrap", gap: 6 }}>
-                <span style={{ fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", alignSelf: "center", marginRight: 4 }}>Try:</span>
+                <span style={{ fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", alignSelf: "center", marginRight: 4 }}>Try:</span>
                 {["ANKH", "MY NAME IS", "PHARAOH", "NEFER HOTEP"].map(s => (
-                  <button key={s} onClick={() => setInput(s)} style={{ padding: "6px 11px", fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", color: "var(--text-dim)", background: M_SURFACE_2, border: "1px solid var(--hairline)", borderRadius: 100 }}>{s}</button>
+                  <button key={s} onClick={() => setInput(s)} style={{ padding: "14px 14px", fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", color: "var(--text-dim)", background: M_SURFACE_2, border: "1px solid var(--hairline)", borderRadius: 100 }}>{s}</button>
                 ))}
               </div>
             )}
 
-            {mode === "toGlyph" && tokens.length > 0 && (
+            {(tokens.length > 0 || englishOut) && (
               <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-                <button onClick={() => speak(input)} style={{ flex: 1, padding: "12px", background: M_SURFACE_2, border: "1px solid var(--hairline)", borderRadius: 10, fontSize: 12, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-dim)" }}>🔊 Speak</button>
-                <button onClick={copy} aria-live="polite" style={{ flex: 1, padding: "12px", background: M_SURFACE_2, border: "1px solid var(--hairline)", borderRadius: 10, fontSize: 12, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-dim)" }}>{copied ? "✓ Copied" : "Copy"}</button>
+                <button onClick={() => speak(mode === "toGlyph" ? input : englishOut)} style={{ flex: 1, padding: "12px", background: M_SURFACE_2, border: "1px solid var(--hairline)", borderRadius: 10, fontSize: 12, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-dim)" }}>🔊 Speak</button>
+                <button onClick={copy} aria-live="polite" style={{ flex: 1, padding: "12px", background: M_SURFACE_2, border: "1px solid var(--hairline)", borderRadius: 10, fontSize: 12, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-dim)" }}>{copied ? "✓ Copied" : mode === "toGlyph" ? "Copy glyphs" : "Copy"}</button>
               </div>
             )}
           </div>
         )
       }
+
+      {/* Daily glyph: below the tool, so the name box comes first */}
+      <div style={{ padding: "24px 16px 0" }}>
+        <div style={{ padding: "18px 18px 16px", background: "linear-gradient(180deg, rgba(212,162,76,0.10), rgba(212,162,76,0.02))", border: "1px solid var(--hairline)", borderRadius: 20, display: "grid", gridTemplateColumns: "1fr auto", gap: 12, alignItems: "center", overflow: "hidden" }}>
+          <div>
+            <div style={{ fontSize: 11, letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--gold)", fontFamily: "var(--font-display)", marginBottom: 4 }}>Glyph of the day</div>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700, color: "var(--papyrus)", letterSpacing: "0.04em" }}>{daily.name}</div>
+            <div style={{ color: "var(--gold-bright)", fontStyle: "italic", fontSize: 13, marginTop: 2 }}>"{daily.meaning}"</div>
+            <div style={{ color: "var(--text-dim)", fontSize: 13, lineHeight: 1.5, marginTop: 8 }}>{daily.fact}</div>
+          </div>
+          <span className="glyph" aria-hidden="true" style={{ fontSize: 64, color: "var(--gold-bright)", animation: "glow 4s ease-in-out infinite" }}>{daily.glyph}</span>
+        </div>
+      </div>
 
       <BottomSheet open={!!tappedGlyph} onClose={() => setTappedGlyph(null)} label="Glyph details">
         {tappedGlyph && (
@@ -197,13 +203,19 @@ function MobileTranslate() {
 }
 
 function CartoucheCompact({ input, setInput }) {
-  const tokens = window.translateToGlyphs(input).filter(t => t.type !== "space" && t.type !== "punct");
+  const name = asCartoucheName(input);
+  const [saved, setSaved] = React.useState(false);
+  const save = async () => {
+    if (await saveCartoucheImage(document.querySelector("#cartouche-svg"), name, true)) { setSaved(true); setTimeout(() => setSaved(false), 2000); }
+  };
+  const tokens = window.translateToGlyphs(name).filter(t => t.type !== "space" && t.type !== "punct");
   return (
     <div style={{ padding: "0 16px" }}>
       <div style={{ background: M_SURFACE, border: "1px solid var(--hairline)", borderRadius: 16, padding: 14, marginBottom: 16 }}>
-        <div style={{ fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", marginBottom: 6 }}>Royal name</div>
-        <input aria-label="Name for the cartouche" value={input} onChange={e => setInput(e.target.value.toUpperCase().slice(0, 12))} placeholder="ALEX"
+        <div style={{ fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", marginBottom: 6 }}>Royal name</div>
+        <input aria-label="Name for the cartouche" value={name} onChange={e => setInput(e.target.value.toUpperCase().slice(0, CARTOUCHE_MAX))} placeholder="ALEX"
           style={{ width: "100%", background: "transparent", border: "none", outline: "none", fontFamily: "var(--font-display)", fontSize: 22, letterSpacing: "0.12em", color: "var(--papyrus)", textAlign: "center" }}/>
+        <div style={{ fontSize: 12, color: "var(--text-mute)", textAlign: "center", marginTop: 6 }}>{cartoucheLimitText(name)}</div>
       </div>
       <div style={{ display: "grid", placeItems: "center", padding: "20px 0" }}>
         <svg id="cartouche-svg" viewBox="0 0 200 380" style={{ width: "70%", maxWidth: 240 }}>
@@ -231,16 +243,16 @@ function CartoucheCompact({ input, setInput }) {
         </svg>
       </div>
       {tokens.length > 0 && (
-        <button onClick={() => saveCartoucheImage(document.querySelector("#cartouche-svg"), input, true)} style={{ width: "100%", padding: "14px", marginBottom: 16, background: "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12 }}>Save or share image</button>
+        <button aria-live="polite" onClick={save} style={{ width: "100%", padding: "14px", marginBottom: 16, background: "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12 }}>{saved ? "✓ Done" : "Save or share image"}</button>
       )}
-      {input && (
+      {tokens.length > 0 && (
         <div style={{ background: M_SURFACE, border: "1px solid var(--hairline)", borderRadius: 12, padding: "10px 14px", marginTop: 8 }}>
-          <div style={{ fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", marginBottom: 8 }}>Letter by letter</div>
+          <div style={{ fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", marginBottom: 8 }}>Letter by letter</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {tokens.map((t, i) => (
               <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "4px 6px" }}>
                 <span className="glyph" style={{ fontSize: 26, color: "var(--gold-bright)" }}>{t.glyph}</span>
-                <span style={{ fontSize: 10, color: "var(--text-mute)", marginTop: 2, letterSpacing: "0.1em" }}>{t.char.toUpperCase()}</span>
+                <span style={{ fontSize: 11, color: "var(--text-mute)", marginTop: 2, letterSpacing: "0.1em" }}>{t.char.toUpperCase()}</span>
               </div>
             ))}
           </div>
@@ -261,7 +273,7 @@ function MobileAlphabet() {
             style={{ padding: "12px 6px", background: M_SURFACE, border: "1px solid var(--hairline)", borderRadius: 12, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, transition: "all 0.15s" }}>
             <div style={{ fontFamily: "var(--font-display)", fontSize: 11, fontWeight: 700, color: "var(--gold)", letterSpacing: "0.1em" }}>{a.letter}</div>
             <div className="glyph" style={{ fontSize: 30, color: "var(--papyrus)" }}>{a.glyph}</div>
-            <div style={{ fontSize: 9, color: "var(--text-mute)", letterSpacing: "0.04em", fontFamily: "monospace" }}>/{a.sound}/</div>
+            <div style={{ fontSize: 11, color: "var(--text-mute)", letterSpacing: "0.04em", fontFamily: "monospace" }}>/{a.sound}/</div>
           </button>
         ))}
       </div>
@@ -281,12 +293,6 @@ function MobileAlphabet() {
   );
 }
 
-function shuffleM(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
-
 function MobilePractice() {
   const [mode, setMode] = React.useState("flash");
   return (
@@ -294,7 +300,7 @@ function MobilePractice() {
       <ScreenHeader eyebrow="Train" title="Practice"/>
       <div style={{ padding: "0 16px 16px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", padding: 3, background: M_SURFACE, border: "1px solid var(--hairline)", borderRadius: 12 }}>
-          {[{ id: "flash", label: "Flashcards", glyph: "𓂀" }, { id: "match", label: "Match", glyph: "𓊪" }].map(o => (
+          {[{ id: "flash", label: "Flashcards", glyph: "𓂀" }, { id: "match", label: "Match", glyph: "𓃀" }].map(o => (
             <button key={o.id} onClick={() => setMode(o.id)}
               style={{ padding: "10px 8px", fontSize: 12, fontWeight: 600, letterSpacing: "0.08em", color: mode === o.id ? "var(--papyrus)" : "var(--text-mute)", background: mode === o.id ? "rgba(212,162,76,0.18)" : "transparent", borderRadius: 9, textTransform: "uppercase", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, boxShadow: mode === o.id ? "inset 0 0 0 1px var(--hairline-strong)" : "none" }}>
               <span className="glyph" style={{ fontSize: 16, color: "var(--gold)" }}>{o.glyph}</span>{o.label}
@@ -308,7 +314,7 @@ function MobilePractice() {
 }
 
 function MobileFlashcards() {
-  const [deck] = React.useState(() => shuffleM(window.PRACTICE_DECK));
+  const [deck, setDeck] = React.useState(() => window.makeFlashDeck());
   const [idx, setIdx] = React.useState(0);
   const [picked, setPicked] = React.useState(null);
   const [score, setScore] = React.useState({ right: 0, wrong: 0 });
@@ -316,13 +322,14 @@ function MobileFlashcards() {
   const card = deck[idx];
   const done = idx >= deck.length;
 
+  const next = () => { setPicked(null); setIdx(i => i + 1); };
   const handlePick = (opt) => {
     if (picked) return;
     setPicked(opt);
     const correct = opt === card.answer;
     setScore(s => ({ right: s.right + (correct ? 1 : 0), wrong: s.wrong + (correct ? 0 : 1) }));
     setStreak(s => correct ? s + 1 : 0);
-    setTimeout(() => { setPicked(null); setIdx(i => i + 1); }, 1100);
+    if (correct) setTimeout(next, 1100); // after a miss, wait for Next so there's time to learn the sign
   };
 
   if (done) return (
@@ -332,7 +339,7 @@ function MobileFlashcards() {
         <div style={{ fontFamily: "var(--font-display)", fontSize: 11, letterSpacing: "0.24em", textTransform: "uppercase", color: "var(--gold)", marginTop: 12 }}>Round complete</div>
         <div style={{ fontFamily: "var(--font-display)", fontSize: 56, fontWeight: 700, color: "var(--papyrus)", marginTop: 8 }}>{score.right}<span style={{ color: "var(--text-mute)", fontSize: 28 }}> / {deck.length}</span></div>
         <p style={{ color: "var(--text-dim)", fontSize: 14, marginTop: 12, lineHeight: 1.5 }}>{score.right >= deck.length * 0.8 ? "Excellent — the gods would be proud." : "Keep practicing, young scribe."}</p>
-        <button onClick={() => { setIdx(0); setScore({right:0,wrong:0}); setStreak(0); }} style={{ marginTop: 20, padding: "14px 32px", background: "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12 }}>Try again</button>
+        <button onClick={() => { setDeck(window.makeFlashDeck()); setIdx(0); setScore({right:0,wrong:0}); setStreak(0); }} style={{ marginTop: 20, padding: "14px 32px", background: "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12 }}>Try again</button>
       </div>
     </div>
   );
@@ -344,17 +351,17 @@ function MobileFlashcards() {
           { l: "Card", v: `${idx+1}/${deck.length}` },
           { l: "Streak", v: streak >= 3 ? `🔥 ${streak}` : streak, color: streak >= 3 ? "var(--gold-bright)" : null },
           { l: "Right", v: score.right, color: "var(--gold-bright)" },
-          { l: "Wrong", v: score.wrong, color: "var(--terracotta)" },
+          { l: "Wrong", v: score.wrong, color: "var(--terracotta-text)" },
         ].map((s, i) => (
           <div key={i} style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 9, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", fontFamily: "var(--font-display)" }}>{s.l}</div>
+            <div style={{ fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", fontFamily: "var(--font-display)" }}>{s.l}</div>
             <div style={{ fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 18, color: s.color || "var(--papyrus)", marginTop: 2 }}>{s.v}</div>
           </div>
         ))}
       </div>
       <div style={{ background: "radial-gradient(ellipse at center, rgba(212,162,76,0.15), transparent 70%), linear-gradient(180deg, #2a1f10, #15100A)", border: "1px solid var(--hairline-strong)", borderRadius: 20, padding: "30px 20px", textAlign: "center", boxShadow: "inset 0 2px 12px rgba(0,0,0,0.5)", marginBottom: 18 }}>
-        <div style={{ fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", marginBottom: 18, fontFamily: "var(--font-display)" }}>What letter is this?</div>
-        <span key={idx} className="glyph" style={{ fontSize: 140, color: "var(--gold-bright)", display: "inline-block", textShadow: "0 0 24px var(--gold-glow)" }}>{card.glyph}</span>
+        <div style={{ fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", marginBottom: 18, fontFamily: "var(--font-display)" }}>What letter is this?</div>
+        <span key={idx} className="glyph" role="img" aria-label={`Sign: ${window.signName(card.answer)}`} style={{ fontSize: 140, color: "var(--gold-bright)", display: "inline-block", textShadow: "0 0 24px var(--gold-glow)" }}>{card.glyph}</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10 }}>
         {card.options.map(opt => {
@@ -363,10 +370,14 @@ function MobileFlashcards() {
           const reveal = !!picked;
           return (
             <button key={opt} disabled={!!picked} onClick={() => handlePick(opt)}
-              style={{ padding: "18px", fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 700, letterSpacing: "0.12em", color: reveal && isCorrect ? "var(--gold-bright)" : reveal && isPicked ? "var(--terracotta)" : "var(--papyrus)", background: reveal && isCorrect ? "linear-gradient(180deg, rgba(212,162,76,0.3), rgba(212,162,76,0.1))" : reveal && isPicked ? "linear-gradient(180deg, rgba(184,85,46,0.3), rgba(184,85,46,0.1))" : M_SURFACE, border: `1px solid ${reveal && isCorrect ? "var(--gold)" : reveal && isPicked ? "var(--terracotta)" : "var(--hairline)"}`, borderRadius: 12, transition: "all 0.2s" }}>{opt}</button>
+              style={{ padding: "18px", fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 700, letterSpacing: "0.12em", color: reveal && isCorrect ? "var(--gold-bright)" : reveal && isPicked ? "var(--terracotta-text)" : "var(--papyrus)", background: reveal && isCorrect ? "linear-gradient(180deg, rgba(212,162,76,0.3), rgba(212,162,76,0.1))" : reveal && isPicked ? "linear-gradient(180deg, rgba(184,85,46,0.3), rgba(184,85,46,0.1))" : M_SURFACE, border: `1px solid ${reveal && isCorrect ? "var(--gold)" : reveal && isPicked ? "var(--terracotta)" : "var(--hairline)"}`, borderRadius: 12, transition: "all 0.2s" }}>{opt}</button>
           );
         })}
       </div>
+      <div style={{ minHeight: 96, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, textAlign: "center" }}>
+          <div role="status" style={{ fontSize: 15, color: "var(--papyrus)" }}>{picked && `${picked === card.answer ? "Yes!" : "Not quite."} ${window.signName(card.answer)} is ${card.answer}.`}</div>
+          {picked && picked !== card.answer && <button autoFocus onClick={next} style={{ padding: "14px 40px", background: "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12 }}>Next</button>}
+        </div>
     </div>
   );
 }
@@ -376,6 +387,7 @@ function MobileMatch() {
   const [flipped, setFlipped] = React.useState([]);
   const [matched, setMatched] = React.useState(new Set());
   const [moves, setMoves] = React.useState(0);
+  const [message, setMessage] = React.useState("");
 
   const handleFlip = (i) => {
     if (flipped.length >= 2 || flipped.includes(i) || matched.has(i)) return;
@@ -384,9 +396,11 @@ function MobileMatch() {
     if (next.length === 2) {
       setMoves(m => m + 1);
       const [a, b] = next;
+      const letter = [tiles[a], tiles[b]].find(t => t.kind === "letter")?.value;
       if (tiles[a].pairId === tiles[b].pairId) {
+        setMessage(`A pair! ${window.signName(letter)} is ${letter}.`);
         setTimeout(() => { setMatched(prev => new Set([...prev, a, b])); setFlipped([]); }, 500);
-      } else { setTimeout(() => setFlipped([]), 850); }
+      } else { setMessage("Not a pair."); setTimeout(() => setFlipped([]), 850); }
     }
   };
 
@@ -396,7 +410,7 @@ function MobileMatch() {
         <span className="glyph" style={{ fontSize: 80, color: "var(--gold-bright)" }}>𓂀</span>
         <div style={{ fontFamily: "var(--font-display)", fontSize: 11, letterSpacing: "0.24em", textTransform: "uppercase", color: "var(--gold)", marginTop: 12 }}>Tomb sealed</div>
         <div style={{ fontFamily: "var(--font-display)", fontSize: 56, fontWeight: 700, color: "var(--papyrus)", marginTop: 8 }}>{moves}<span style={{ color: "var(--text-mute)", fontSize: 22 }}> moves</span></div>
-        <button onClick={() => { setTiles(window.makeMatchBoard(6)); setFlipped([]); setMatched(new Set()); setMoves(0); }} style={{ marginTop: 24, padding: "14px 32px", background: "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12 }}>Play again</button>
+        <button onClick={() => { setTiles(window.makeMatchBoard(6)); setFlipped([]); setMatched(new Set()); setMoves(0); setMessage(""); }} style={{ marginTop: 24, padding: "14px 32px", background: "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12 }}>Play again</button>
       </div>
     </div>
   );
@@ -406,11 +420,12 @@ function MobileMatch() {
       <div style={{ display: "flex", justifyContent: "space-around", padding: "12px 16px", background: M_SURFACE, border: "1px solid var(--hairline)", borderRadius: 12, marginBottom: 16 }}>
         {[{ l: "Moves", v: moves }, { l: "Pairs", v: `${matched.size/2}/${tiles.length/2}` }].map((s, i) => (
           <div key={i} style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 9, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", fontFamily: "var(--font-display)" }}>{s.l}</div>
+            <div style={{ fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-mute)", fontFamily: "var(--font-display)" }}>{s.l}</div>
             <div style={{ fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 18, color: "var(--papyrus)" }}>{s.v}</div>
           </div>
         ))}
       </div>
+      <div role="status" style={{ minHeight: 22, marginBottom: 12, textAlign: "center", fontSize: 14, color: "var(--papyrus)" }}>{message}</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
         {tiles.map((t, i) => {
           const isOpen = flipped.includes(i) || matched.has(i);
@@ -458,7 +473,7 @@ function MobileDiscover() {
               </div>
               <div style={{ padding: "10px 12px" }}>
                 <div style={{ fontFamily: "var(--font-display)", fontSize: 15, color: "var(--papyrus)", letterSpacing: "0.02em" }}>{p.name}</div>
-                <div style={{ fontSize: 10, color: p.color, marginTop: 4, letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 600 }}>{p.title}</div>
+                <div style={{ fontSize: 11, color: "var(--gold-bright)", marginTop: 4, letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 600 }}>{p.title}</div>
               </div>
             </button>
           ))}
@@ -477,8 +492,8 @@ function MobileDiscover() {
             return (
               <button key={l.id} onClick={() => setOpenLesson(l)}
                 style={{ display: "grid", gridTemplateColumns: "auto auto 1fr auto", gap: 12, alignItems: "center", padding: "14px", background: M_SURFACE, border: "1px solid var(--hairline)", borderRadius: 14, textAlign: "left" }}>
-                <div style={{ fontFamily: "var(--font-display)", fontSize: 10, fontWeight: 600, color: "var(--gold)", letterSpacing: "0.16em", minWidth: 18 }}>{String(l.id).padStart(2, "0")}</div>
-                <span className="glyph" style={{ fontSize: 28, color: "var(--gold-bright)" }}>{l.icon}</span>
+                <div style={{ fontFamily: "var(--font-display)", fontSize: 11, fontWeight: 600, color: "var(--gold)", letterSpacing: "0.16em", minWidth: 18 }}>{String(l.id).padStart(2, "0")}</div>
+                <span className="glyph" aria-hidden="true" style={{ fontSize: 28, color: "var(--gold-bright)" }}>{l.icon}</span>
                 <div>
                   <div style={{ fontFamily: "var(--font-display)", fontSize: 15, color: "var(--papyrus)", letterSpacing: "0.02em" }}>{l.title}</div>
                   <div style={{ fontSize: 12, color: "var(--text-mute)", marginTop: 2 }}>{l.summary}</div>
@@ -490,10 +505,10 @@ function MobileDiscover() {
         </div>
       </div>
 
-      <BottomSheet open={!!openLesson} onClose={() => setOpenLesson(null)} height="85%" label="Lesson">
+      <BottomSheet contentKey={openLesson?.id} open={!!openLesson} onClose={() => setOpenLesson(null)} height="85%" label="Lesson">
         {openLesson && (
           <div>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: 10, letterSpacing: "0.24em", textTransform: "uppercase", color: "var(--gold)" }}>Lesson {String(openLesson.id).padStart(2, "0")} · {openLesson.duration}</div>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: 11, letterSpacing: "0.24em", textTransform: "uppercase", color: "var(--gold)" }}>Lesson {String(openLesson.id).padStart(2, "0")} · {openLesson.duration}</div>
             <h2 style={{ fontFamily: "var(--font-display)", fontSize: 26, color: "var(--papyrus)", letterSpacing: "0.04em", marginTop: 4, marginBottom: 18 }}>{openLesson.title}</h2>
             {openLesson.content.map((b, i) => {
               if (b.type === "p") return <p key={i} style={{ color: "var(--text)", fontSize: 15, lineHeight: 1.6, marginBottom: 14 }}>{b.text}</p>;
@@ -503,7 +518,8 @@ function MobileDiscover() {
               if (b.type === "link") return <a key={i} href={b.href} target="_blank" rel="noopener" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 14, alignItems: "center", padding: "12px 14px", background: "rgba(212,162,76,0.08)", borderRadius: 10, margin: "12px 0 8px", border: "1px solid var(--hairline-strong)", textDecoration: "none", color: "inherit" }}><span className="glyph" aria-hidden="true" style={{ fontSize: 44, color: "var(--gold-bright)" }}>{b.glyph}</span><div><div style={{ fontFamily: "var(--font-display)", fontSize: 16, color: "var(--papyrus)", marginBottom: 2 }}>{b.title} <span style={{ color: "var(--gold)" }} aria-hidden="true">↗</span></div><div style={{ color: "var(--text-dim)", fontSize: 13, lineHeight: 1.45 }}>{b.text}</div></div></a>;
               return null;
             })}
-            <button onClick={() => toggleDone(openLesson.id)} style={{ marginTop: 12, width: "100%", padding: "14px", background: completed.includes(openLesson.id) ? "transparent" : "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: completed.includes(openLesson.id) ? "var(--text-dim)" : "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12, border: completed.includes(openLesson.id) ? "1px solid var(--hairline-strong)" : "none" }}>{completed.includes(openLesson.id) ? "✓ Completed" : "Mark complete"}</button>
+            <button onClick={() => toggleDone(openLesson.id)} style={{ marginTop: 12, width: "100%", padding: "14px", background: completed.includes(openLesson.id) ? "transparent" : "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: completed.includes(openLesson.id) ? "var(--text-dim)" : "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12, border: completed.includes(openLesson.id) ? "1px solid var(--hairline-strong)" : "none" }}>{completed.includes(openLesson.id) ? "✓ Completed (undo)" : "Mark complete"}</button>
+            <button onClick={() => setOpenLesson(window.LESSONS[window.LESSONS.indexOf(openLesson) + 1] || null)} style={{ marginTop: 10, width: "100%", padding: "14px", color: "var(--text-dim)", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12, border: "1px solid var(--hairline-strong)" }}>{openLesson === window.LESSONS[window.LESSONS.length - 1] ? "Finish" : "Next lesson →"}</button>
           </div>
         )}
       </BottomSheet>
@@ -512,9 +528,9 @@ function MobileDiscover() {
         {openPharaoh && (
           <div style={{ textAlign: "center" }}>
             <div style={{ padding: "20px 0", background: `radial-gradient(ellipse at center, ${openPharaoh.color}30, transparent 70%)`, borderRadius: 16, marginBottom: 18 }}>
-              <span className="glyph" aria-hidden="true" style={{ fontSize: fitGlyphs(openPharaoh.glyph, 56, 300), color: openPharaoh.color, lineHeight: 1.1, display: "block", textShadow: `0 0 24px ${openPharaoh.color}50` }}>{openPharaoh.glyph}</span>
+              <span className="glyph" aria-hidden="true" style={{ fontSize: fitGlyphs(openPharaoh.glyph, 56, 300), color: "var(--papyrus)", lineHeight: 1.1, display: "block", textShadow: `0 0 24px ${openPharaoh.color}50` }}>{openPharaoh.glyph}</span>
             </div>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: 10, letterSpacing: "0.24em", textTransform: "uppercase", color: openPharaoh.color, marginBottom: 4 }}>{openPharaoh.dynasty} · {openPharaoh.dates}</div>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: 11, letterSpacing: "0.24em", textTransform: "uppercase", color: "var(--gold)", marginBottom: 4 }}>{openPharaoh.dynasty} · {openPharaoh.dates}</div>
             <h2 style={{ fontFamily: "var(--font-display)", fontSize: 30, color: "var(--papyrus)", letterSpacing: "0.04em" }}>{openPharaoh.name}</h2>
             <div style={{ fontStyle: "italic", color: "var(--gold-bright)", fontSize: 14, marginTop: 4, marginBottom: 16 }}>"{openPharaoh.title}"</div>
             <p style={{ color: "var(--text-dim)", fontSize: 14, lineHeight: 1.6, textAlign: "left", padding: "0 4px" }}>{openPharaoh.fact}</p>
@@ -540,6 +556,7 @@ const PHONE_QUERY = "(max-width: 600px)";
 
 function App() {
   const [tab, setTab] = useState("translate");
+  const [text, setText] = useState(""); // what was typed, shared by Spell and Cartouche
   const [scale, setScale] = useState(1);
   const [isPhone, setIsPhone] = useState(() => window.matchMedia(PHONE_QUERY).matches);
 
@@ -565,12 +582,12 @@ function App() {
       {/* Top bar */}
       <div style={{ padding: isPhone ? "12px 20px 8px" : "0 20px 8px", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
         <div aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 7, background: "linear-gradient(135deg, #E8C36E, #8C6A2A)", display: "grid", placeItems: "center", fontFamily: "var(--font-glyph)", fontSize: 17, color: "#0E0A05" }}>𓂀</div>
-        <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 14, letterSpacing: "0.28em", color: "var(--papyrus)" }}>MEDU</h1>
+        <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 14, letterSpacing: "0.28em", color: "var(--papyrus)" }}>MEDU</span>
       </div>
 
       {/* Content */}
-      <main className="mobile-scroll" style={{ flex: 1, overflowY: "auto", position: "relative" }}>
-        {tab === "translate" && <MobileTranslate/>}
+      <main className="mobile-scroll" style={{ scrollPaddingBottom: 110, flex: 1, overflowY: "auto", position: "relative" }}>
+        {tab === "translate" && <MobileTranslate text={text} setText={setText}/>}
         {tab === "alphabet"  && <MobileAlphabet/>}
         {tab === "practice"  && <MobilePractice/>}
         {tab === "discover"  && <MobileDiscover/>}
@@ -585,7 +602,7 @@ function App() {
               <button key={t.id} onClick={() => setTab(t.id)} aria-current={active ? "page" : undefined}
                 style={{ flex: 1, padding: "8px 4px 6px", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, background: active ? "linear-gradient(180deg, rgba(212,162,76,0.22), rgba(212,162,76,0.08))" : "transparent", borderRadius: 16, transition: "all 0.2s", boxShadow: active ? "inset 0 0 0 1px var(--hairline-strong)" : "none" }}>
                 <span className="glyph" aria-hidden="true" style={{ fontSize: 22, color: active ? "var(--gold-bright)" : "var(--text-mute)", textShadow: active ? "0 0 12px var(--gold-glow)" : "none", transition: "all 0.2s" }}>{t.glyph}</span>
-                <span style={{ fontFamily: "var(--font-display)", fontSize: 9, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: active ? "var(--papyrus)" : "var(--text-mute)" }}>{t.label}</span>
+                <span style={{ fontFamily: "var(--font-display)", fontSize: 11, fontWeight: 600, letterSpacing: "0.02em", textTransform: "uppercase", color: active ? "var(--papyrus)" : "var(--text-mute)" }}>{t.label}</span>
               </button>
             );
           })}
@@ -604,7 +621,7 @@ function App() {
           <div aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 7, background: "linear-gradient(135deg, #E8C36E, #8C6A2A)", display: "grid", placeItems: "center", fontFamily: "var(--font-glyph)", fontSize: 20, color: "#0E0A05", boxShadow: "0 0 0 1px #8C6A2A, 0 4px 14px rgba(212,162,76,0.35)" }}>𓂀</div>
           <div>
             <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 18, letterSpacing: "0.32em", color: "var(--papyrus)" }}>MEDU</div>
-            <div style={{ fontSize: 9, letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--text-mute)", marginTop: 2 }}>Mobile · Words of the gods</div>
+            <div style={{ fontSize: 11, letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--text-mute)", marginTop: 2 }}>Mobile · Words of the gods</div>
           </div>
         </div>
       </div>

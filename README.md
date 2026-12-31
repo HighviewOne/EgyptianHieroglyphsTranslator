@@ -99,6 +99,7 @@ Offline mode and install-as-app only work when the pages are served over http(s)
 | `src/desktop.jsx`, `src/mobile.jsx` | App code for each page (edit these) |
 | `src/shared.jsx` | Helpers both apps use (dialogs, speech) |
 | `dist/` | Compiled app code the pages load — generated, don't edit |
+| `vendor/` | React 18.3.1, served from this site so offline mode always has it |
 | `tests/` | Checks for the data and speller |
 | `sw.js`, `manifest*.webmanifest`, `icons/` | Offline support and install-as-app |
 

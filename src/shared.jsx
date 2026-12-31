@@ -64,16 +64,28 @@ export function speakToken(tok) {
 // Completed lessons, shared by the desktop and mobile pages (same site, same storage).
 // Older versions kept mobile progress under its own key; merge it in once.
 const PROGRESS_KEY = "medu-completed";
+function readLessonIds(key) {
+  try {
+    const ids = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(ids) ? ids.filter(id => window.LESSONS.some(l => l.id === id)) : [];
+  } catch { return []; }
+}
 export function useCompletedLessons() {
   const [completed, setCompleted] = React.useState(() => {
+    // Each key is read on its own, so one damaged value can't lose the other's progress.
+    const merged = [...new Set([...readLessonIds(PROGRESS_KEY), ...readLessonIds("medu-mobile-completed")])];
     try {
-      const read = (k) => JSON.parse(localStorage.getItem(k) || "[]");
-      const merged = [...new Set([...read(PROGRESS_KEY), ...read("medu-mobile-completed")])];
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(merged));
       localStorage.removeItem("medu-mobile-completed");
-      return merged;
-    } catch { return []; }
+    } catch {}
+    return merged;
   });
+  // Keep up with changes made in another tab.
+  React.useEffect(() => {
+    const onStorage = (e) => { if (e.key === PROGRESS_KEY) setCompleted(readLessonIds(PROGRESS_KEY)); };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
   const toggle = (id) => setCompleted(prev => {
     const next = prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id];
     try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(next)); } catch {}
@@ -83,9 +95,9 @@ export function useCompletedLessons() {
 }
 
 // Save the cartouche SVG as a PNG. With `share`, phones that can share files get the share
-// sheet (which includes "Save Image"); everything else downloads the file.
+// sheet (which includes "Save Image"); everything else downloads the file. True if it was saved or shared.
 export async function saveCartoucheImage(svg, name, share = false) {
-  if (!svg) return;
+  if (!svg) return false;
   // An SVG drawn as an <img> can't use the page's web fonts, so draw the shapes from the SVG
   // and paint the glyphs onto the canvas ourselves with the loaded Noto font.
   const vb = svg.viewBox.baseVal;
@@ -100,7 +112,7 @@ export async function saveCartoucheImage(svg, name, share = false) {
   const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(shapes)], { type: "image/svg+xml" }));
   const img = new Image();
   img.src = url;
-  try { await img.decode(); } catch { return; } finally { URL.revokeObjectURL(url); }
+  try { await img.decode(); } catch { return false; } finally { URL.revokeObjectURL(url); }
   const canvas = document.createElement("canvas");
   canvas.width = vb.width * scale;
   canvas.height = vb.height * scale;
@@ -117,13 +129,13 @@ export async function saveCartoucheImage(svg, name, share = false) {
     ctx.fillText(t.textContent, Number(t.getAttribute("x")) * scale, Number(t.getAttribute("y")) * scale);
   }
   const blob = await new Promise(done => canvas.toBlob(done));
-  if (!blob) return;
+  if (!blob) return false;
   const filename = `cartouche-${name.trim() || "royal"}.png`;
   if (share && navigator.canShare) {
     const files = [new File([blob], filename, { type: "image/png" })];
     if (navigator.canShare({ files })) {
-      try { await navigator.share({ files }); return; }
-      catch (e) { if (e.name === "AbortError") return; } // closed the share sheet; other errors fall back to a download
+      try { await navigator.share({ files }); return true; }
+      catch (e) { if (e.name === "AbortError") return false; } // closed the share sheet; other errors fall back to a download
     }
   }
   const a = document.createElement("a");
@@ -131,4 +143,12 @@ export async function saveCartoucheImage(svg, name, share = false) {
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return true;
 }
+
+// The longest name a cartouche holds. The input stops there, so say so.
+export const CARTOUCHE_MAX = 14;
+export const cartoucheLimitText = (name) => name.length >= CARTOUCHE_MAX
+  ? `${CARTOUCHE_MAX} letters is the most that fits` : `${name.length}/${CARTOUCHE_MAX} letters`;
+// A name typed in Spell carries over to the cartouche; a longer message doesn't.
+export const asCartoucheName = (text) => text.length <= CARTOUCHE_MAX ? text.toUpperCase() : "";
