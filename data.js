@@ -324,6 +324,7 @@ window.translateFromGlyphs = function(input) {
 window.makeFlashDeck = function() {
   return shuffled(window.PRACTICE_DECK).map(c => ({ ...c, options: shuffled(c.options) }));
 };
+window.VOWEL_NOTE = "Egyptians mostly didn't write vowels. A and I here are borrowed signs, and some signs stand for several English letters.";
 // "Foot" for "B": the picture name shown after an answer or a matched pair.
 window.signName = (letter) => window.ALPHABET.find(a => a.letter === letter)?.name || "";
 
@@ -331,7 +332,9 @@ window.signName = (letter) => window.ALPHABET.find(a => a.letter === letter)?.na
 // O/U/W share a glyph, so two of them on one board would be indistinguishable).
 window.makeMatchBoard = function(pairs) {
   const seen = new Set();
-  const pool = shuffled(window.ALPHABET).filter(a => !seen.has(a.glyph) && seen.add(a.glyph)).slice(0, pairs);
+  // For a shared sign, use the letter the flashcards teach (reed I, basket K), so the two games agree.
+  const taught = (a) => window.PRACTICE_DECK.find(c => c.glyph === a.glyph)?.answer || a.letter;
+  const pool = shuffled(window.ALPHABET).filter(a => a.letter === taught(a)).filter(a => !seen.has(a.glyph) && seen.add(a.glyph)).slice(0, pairs);
   const tiles = [];
   pool.forEach((a, i) => { tiles.push({ pairId: i, kind: "glyph", value: a.glyph }); tiles.push({ pairId: i, kind: "letter", value: a.letter }); });
   return shuffled(tiles);

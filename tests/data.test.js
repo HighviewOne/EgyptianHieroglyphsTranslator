@@ -210,3 +210,15 @@ test("decimals and leading zeros stay as digits", () => {
   for (const s of ["3.14", "0.5", "007"]) assert.equal(toGlyphs(s), s);
   assert.equal(toGlyphs("Room 3."), toGlyphs("Room 3") + ".");
 });
+
+test("memory match uses the letter the flashcards teach for a shared sign", () => {
+  for (let round = 0; round < 60; round++) {
+    const tiles = window.makeMatchBoard(8);
+    assert.equal(tiles.length, 16);
+    for (const g of tiles.filter(t => t.kind === "glyph")) {
+      const letter = tiles.find(t => t.kind === "letter" && t.pairId === g.pairId).value;
+      const card = PRACTICE_DECK.find(c => c.glyph === g.value);
+      if (card) assert.equal(letter, card.answer);
+    }
+  }
+});

@@ -206,7 +206,8 @@ function CartoucheCompact({ input, setInput }) {
   const name = asCartoucheName(input);
   const [saved, setSaved] = React.useState(false);
   const save = async () => {
-    if (await saveCartoucheImage(document.querySelector("#cartouche-svg"), name, true)) { setSaved(true); setTimeout(() => setSaved(false), 2000); }
+    const result = await saveCartoucheImage(document.querySelector("#cartouche-svg"), name, true);
+    if (result) { setSaved(result); setTimeout(() => setSaved(false), 2000); }
   };
   const tokens = window.translateToGlyphs(name).filter(t => t.type !== "space" && t.type !== "punct");
   return (
@@ -243,7 +244,7 @@ function CartoucheCompact({ input, setInput }) {
         </svg>
       </div>
       {tokens.length > 0 && (
-        <button aria-live="polite" onClick={save} style={{ width: "100%", padding: "14px", marginBottom: 16, background: "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12 }}>{saved ? "✓ Done" : "Save or share image"}</button>
+        <button aria-live="polite" onClick={save} style={{ width: "100%", padding: "14px", marginBottom: 16, background: "linear-gradient(180deg, var(--gold-bright), var(--gold))", color: "#1A140C", fontWeight: 700, fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", borderRadius: 12 }}>{saved ? `✓ Image ${saved}` : "Save or share image"}</button>
       )}
       {tokens.length > 0 && (
         <div style={{ background: M_SURFACE, border: "1px solid var(--hairline)", borderRadius: 12, padding: "10px 14px", marginTop: 8 }}>
@@ -309,6 +310,7 @@ function MobilePractice() {
         </div>
       </div>
       {mode === "flash" ? <MobileFlashcards/> : <MobileMatch/>}
+      <p style={{ color: "var(--text-mute)", fontSize: 13, lineHeight: 1.5, padding: "18px 20px 0", textAlign: "center" }}>{window.VOWEL_NOTE}</p>
     </div>
   );
 }
@@ -392,6 +394,7 @@ function MobileMatch() {
 
   const handleFlip = (i) => {
     if (flipped.length >= 2 || flipped.includes(i) || matched.has(i)) return;
+    if (!flipped.length) setMessage(""); // a new turn: drop the last result
     const next = [...flipped, i];
     setFlipped(next);
     if (next.length === 2) {
@@ -587,7 +590,7 @@ function App() {
       </div>
 
       {/* Content */}
-      <main className="mobile-scroll" style={{ scrollPaddingBottom: 110, flex: 1, overflowY: "auto", position: "relative" }}>
+      <main key={tab /* start each section at the top */} className="mobile-scroll" style={{ scrollPaddingBottom: 110, flex: 1, overflowY: "auto", position: "relative" }}>
         {tab === "translate" && <MobileTranslate text={text} setText={setText}/>}
         {tab === "alphabet"  && <MobileAlphabet/>}
         {tab === "practice"  && <MobilePractice/>}
